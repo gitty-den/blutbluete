@@ -3,7 +3,7 @@
 const LEHRE = [
   { k: 'lauf', t: 'Lauf zum Licht', key: ['move'], ic: 'i_run' }, { k: 'cam', t: 'Schau dich um', key: ['look'], ic: 'i_cam' }, { k: 'hieb', t: 'Geh nah ran', s: 'Du greifst von selbst an', key: [], ic: 'k1' }, { k: 'salto', t: 'Weich aus', s: 'Mach zwei Saltos', key: ['dodge'], ic: 'k3' },
   { k: 'altar', t: 'Hol dir eine Attacke', s: 'Folge der Blütenspur', key: ['use'], ic: 'p_skill' }, { k: 'skill', t: 'Setz sie ein', s: 'Triff die Gruppe', key: ['s1'], ic: 'b1' }, { k: 'forge', t: 'Verbessere deine Waffe', s: 'Folge der Blütenspur', key: ['use'], ic: 'p_forge' },
-  { k: 'ziel', t: 'Jetzt zählt es', s: 'Schaff das Ziel vor Ablauf der Zeit', key: [], ic: 'g_rush', free: 1 }, { k: 'tor', t: 'Weiter oder heim?', s: 'Weiter: mehr Beute. Heim: alles sicher.', key: [], ic: 'i_gate', free: 1 }
+  { k: 'ziel', t: 'Jetzt zählt es', s: 'Schaff das Ziel vor Ablauf der Zeit', key: [], ic: 'g_rush', free: 1 }, { k: 'tor', t: 'Ab durchs Tor', s: 'Nach jeder vierten Karte darfst du heim', key: [], ic: 'i_gate', free: 1 }
 ];
 let tutAsk = false; // aus dem Menü gewünscht
 const tutWanted = () => tutAsk || G.set.tut !== 1 && !Meta.all(Meta.no).b.s, tutHold = () => !!(run && run.tut && !LEHRE[run.tut.s].free);

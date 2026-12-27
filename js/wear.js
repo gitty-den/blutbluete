@@ -1,8 +1,8 @@
 /* Kostüme: starre Teile an den Knochen, wechseln mit der Spielerstufe */
 'use strict';
 const COSTUME = {
-  hotdog: { n: 'Hot Dog', p: 0, c: 'hotdog' }, banane: { n: 'Banane', p: 150, c: 'banane' }, ente: { n: 'Ente', p: 200, c: 'ente' }, biene: { n: 'Biene', p: 250, c: 'biene' }, ritter: { n: 'Ritter', p: 0, c: 'ritter' }, hai: { n: 'Hai', p: 300, c: 'hai' },
-  astro: { n: 'Astronaut', p: 400, c: 'astro' }, kaktus: { n: 'Kaktus', p: 300, c: 'kaktus' }, drache: { n: 'Drache', p: 0, c: 'drache' }, samurai: { n: 'Samurai', p: 600, c: 'samurai' }, robo: { n: 'Roboter', p: 700, c: 'robo' }, koenig: { n: 'König', p: 900, c: 'koenig' }
+  hotdog: { n: 'Hot Dog', p: 0, c: 'hotdog' }, banane: { n: 'Banane', p: 15, c: 'banane' }, ente: { n: 'Ente', p: 20, c: 'ente' }, biene: { n: 'Biene', p: 25, c: 'biene' }, ritter: { n: 'Ritter', p: 0, c: 'ritter' }, hai: { n: 'Hai', p: 30, c: 'hai' },
+  astro: { n: 'Astronaut', p: 40, c: 'astro' }, kaktus: { n: 'Kaktus', p: 30, c: 'kaktus' }, drache: { n: 'Drache', p: 0, c: 'drache' }, samurai: { n: 'Samurai', p: 60, c: 'samurai' }, robo: { n: 'Roboter', p: 70, c: 'robo' }, koenig: { n: 'König', p: 90, c: 'koenig' }
 };
 const wearKey = () => { const t = tierOf(run.lvl); return t ? Meta.has('w' + t) : null; }, WM = {};
 function buildWear(k) {

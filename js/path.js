@@ -10,6 +10,8 @@ const goalPay = (k, st) => Math.round({ horde: 45, garten: 70 }[k] * (1 + .55 * 
 function options() { // nächste Etappe: Ernten und Rennen stehen immer zur Wahl, jede vierte ist der Boss
   const T = THEMES.filter(t => t !== World.th).sort(() => Math.random() - .5), st = run.stage + 1; if (st % 4 === 0) return [{ goal: 'garten', th: T[0], boss: 1 }]; return ['horde', 'rush', Math.random() < .5 ? 'jagd' : 'garten'].map((goal, i) => ({ goal, th: T[i] }));
 }
+/* Ab Karte 5 wiederholt sich der eigene Weg aus den ersten vier Karten */
+function nextOpts() { const st = run.stage + 1; if (st <= 4) return options(); const q = run.path[(st - 1) % 4]; return [{ goal: q.goal, th: q.th, auto: 1 }]; }
 function navDist(ax, az, bx, bz) { World.flood(ax, az); const i = Math.round(bz + 64) * HN + Math.round(bx + 64), d = World.nav.dist[i]; return d > 0 ? d : Math.hypot(ax - bx, az - bz) * 1.3; }
 function farCells(n, avoid) { // weit verteilte, erreichbare Plätze
   const N = World.nav, R = []; World.flood(hero.x, hero.z); const C = []; for (let t = 0; t < 420; t++) { const s = N.q[Math.random() * N.n | 0], d = N.dist[s], x = s % HN - 64, z = (s / HN | 0) - 64; if (d > 16 && World.wk(x, z) < -1.4) C.push([x, z]); }
@@ -81,7 +83,7 @@ const clearAll = () => { foes = []; decals = []; fxs = []; shots = []; drops = [
 function drawMenu(S, asp) {
   const H = hero, s = SC.s, c = s.c, port = asp < .9, t = G.time, dt = Math.min(.05, Math.max(0, t - (SC.pt || t))); SC.pt = t; SC.t += dt; const wr = G.wear = lerp(G.wear || 0, UI.wearing(), .12), la = G.state === 'launch' ? G.lt : 0, arm = UI.viewArm();
   if (s.walk && wr < .3) { SC.x -= Math.sin(SC.m) * s.walk * dt; SC.z -= Math.cos(SC.m) * s.walk * dt; if (World.wk(SC.x, SC.z) > -1.2 || Math.hypot(SC.x - SC.o[0], SC.z - SC.o[1]) > 9) { SC.x = SC.o[0]; SC.z = SC.o[1]; } H.ph += dt * 3.9; }
-  const X = SC.x, Z = SC.z, Y = gy(X, Z); S.focus = [X, Y, Z]; S.shR = 13; const drift = Math.sin(SC.t * .13) * .09, am = SC.m + drift * (1 - wr), d = lerp(c.d * (port ? 1.14 : 1), port ? 6.5 : 5.5, wr) + la * .4, ay = lerp(c.y, .75, wr), ly = lerp(c.l, 1, wr), sx = port ? 0 : lerp(c.x, 1.5, wr), aw = lerp(am, SC.m, wr);
+  const X = SC.x, Z = SC.z, Y = gy(X, Z); S.focus = [X, Y, Z]; S.shR = 13; const drift = Math.sin(SC.t * .13) * .09, am = SC.m + drift * (1 - wr), d = lerp(c.d * (port ? 1.14 : 1), port ? 6.5 : 5.5, wr) + la * .4, ay = lerp(c.y, .75, wr), ly = lerp(c.l, 1 - (SC.md || 0) * .34, wr), mid = SC.md = lerp(SC.md || 0, UI.centered(), .14), sx = port ? 0 : lerp(c.x, 1.5, wr) * (1 - mid), aw = lerp(am, SC.m, wr);
   const cx = X - Math.sin(aw) * d, cz = Z - Math.cos(aw) * d; S.fov = port ? .84 : .72; S.cam = [cx, Math.max(Y + ay, gy(cx, cz) + .4), cz]; const up = la ? ease(clamp((la - .55) / .5, 0, 1)) * 5.5 : 0; S.target = [X + Math.cos(aw) * sx * .9, Y + ly + (port ? -wr * 1.1 - (s.bed ? .4 : 0) * (1 - wr) : 0) + up, Z - Math.sin(aw) * sx * .9];
   const face = Math.atan2(cx - X, cz - Z), p = typeof s.pose === 'function' ? SC.p || (SC.p = s.pose()) : P.menu, b = Math.sin(t * 1.7), o = tp; mix(p, P.menu, ease(wr), o);
   if (s.walk && wr < .95) { const q = new Float32Array(o); moveCycle(H.ph, runPose, P.idle, .42); for (const k of [PO.tr, PO.kr, PO.fr, PO.tl, PO.kl, PO.fl]) q[k] = runPose[k]; q[PO.al] = Math.sin(H.ph) * -.35; q[PO.pos + 1] = Math.abs(Math.cos(H.ph)) * .035; q[PO.c + 1] = Math.sin(H.ph) * .1; mix(q, o, wr, o); }
