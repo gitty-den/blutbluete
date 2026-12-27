@@ -260,6 +260,7 @@ void main(){vec2 vU2=vP.xy*.5+.5;float a=1.;vec3 c=uCol.rgb;vec2 p=vP.xy;float r
  else if(uMode<9.5){ // riesige Lilie
   float t=an+uPar.y,q=pow(abs(cos(t*3.)),.55),q2=pow(abs(sin(t*3.)),.55);float e=q*.98-r,e2=q2*.74-r;if(max(e,e2)<0.)discard;
   float vein=step(abs(sin(t*3.))*r,.022);bool top=e2>0.;float ed=top?e2:e;c=mix(c*.45,c,smoothstep(.0,.8,r));if(top)c=c*1.15+vec3(.1,.03,.04);if(ed<.035)c=vec3(1.,.8,.76);if(vein>.5&&!top)c=mix(c,vec3(1.,.6,.6),.6);if(r<.09)c=vec3(1.,.9,.6);a=1.;}
+ else if(uMode>11.5){float x=abs(p.x);a=smoothstep(1.,.35,x)*1.1;c=mix(c,vec3(1.,.9,.86),step(x,.3));}
  else if(uMode>10.5){ // Barriere aus aufsteigenden Blütenblättern
   float y=vC.x;vec2 q=vec2(vC.y*46.,y*7.-uTime*.9);vec2 k=floor(q),f2=fract(q)-.5;float h=hash2(k);float pt=step(length(f2*vec2(1.,1.5)),.34)*step(.72,h);a=pow(1.-y,2.2)*.42+pt*(1.-y)*.95+step(y,.035);c=mix(c,vec3(1.,.8,.82),pt*.6+step(y,.03)*.6);}
  else { // glühende Risse
