@@ -99,7 +99,7 @@ const FS_MAIN = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vW,vN,vR,vRN; in vec4 vC; in float vM;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
-uniform vec3 uCam,uMoon,uFocus,uAL,uAH,uSun,uFog; uniform float uGrow,uLava,uWater; uniform vec4 uAsh; uniform float uTime,uDis,uHero,uGhost,uRed,uStatic; uniform vec4 uTint;
+uniform vec3 uCam,uMoon,uFocus,uAL,uAH,uSun,uFog; uniform float uGrow,uLava,uWater,uCalm; uniform vec4 uAsh; uniform float uTime,uDis,uHero,uGhost,uRed,uStatic; uniform vec4 uTint;
 uniform mat4 uLVP; uniform vec4 uPL[8]; uniform vec3 uPC[8]; uniform vec4 uFaceBox; uniform float uFaceI;
 uniform sampler2DShadow uSh; uniform sampler2D uAtlas,uTrunk,uFloorL,uFloorD,uStone;
 ${GLSL_COMMON}
@@ -180,8 +180,13 @@ void main(){
  if(ho){float L=dot(vC.rgb,vec3(.4,.45,.15)),r=pow(1.-max(dot(N,V),0.),1.7),w=smoothstep(.42,.5,abs(fract(vW.y*.4-uTime*.3)-.5));c=uTint.rgb*(.1+.95*L+1.3*r+w*.8)*(.9+.1*sin(uTime*21.))+vec3(.35)*r*L;em=1.;}else c=mix(c,uTint.rgb,uTint.a);
  vec3 fc=mix(uFog,vec3(.26,.05,.08),uRed);
  float fg=1.-exp(-max(dist-9.,0.)*.0155);fg+=.22*smoothstep(1.2,0.,vW.y)*smoothstep(18.,44.,dist);
- c=mix(c,fc,clamp(fg,0.,.93)*(1.-em*.6));
- oC=vec4(c,1.);oN=vec4(N*.5+.5,em>.5?1.:(nol>.5?.25:.5));
+ float fig=uStatic>.5?0.:1.;
+ if(uCalm>.5){ // ruhige Welt, klare Figuren
+  if(fig<.5){float g=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(g),.36*(1.-em*.7));c=mix(c,c*vec3(.74,.72,.85),.72*(1.-em));c=mix(vec3(.10,.07,.12),c,.84);fg=1.-exp(-max(dist-7.,0.)*.04);}
+  else{c*=1.16;c+=vec3(1.,.86,.72)*pow(1.-max(dot(N,V),0.),2.2)*.4;fg*=.45;}
+  c=mix(c,fc*1.25+vec3(.02,.015,.035),clamp(fg,0.,.93)*(1.-em*.5));}
+ else c=mix(c,fc,clamp(fg,0.,.93)*(1.-em*.6));
+ oC=vec4(c,1.);oN=vec4(N*.5+.5,em>.5?1.:(nol>.5?.25:(uCalm>.5&&fig>.5?.6:.5)));
 }`;
 
 const VS_QUAD = `#version 300 es
@@ -275,7 +280,7 @@ void main(){vec3 s=vec3(0);
  float w[5]=float[5](.227,.194,.121,.054,.016);s=texture(uA,vU).rgb*w[0];
  for(int i=1;i<5;i++)s+=(texture(uA,vU+uD*float(i)).rgb+texture(uA,vU-uD*float(i)).rgb)*w[i];o=vec4(s,1.);}`;
 const FS_POST = `#version 300 es
-precision highp float; in vec2 vU; out vec4 o; uniform sampler2D uA,uN,uB; uniform highp sampler2D uZ; uniform vec2 uS; uniform float uHurt,uFlash,uGray;
+precision highp float; in vec2 vU; out vec4 o; uniform sampler2D uA,uN,uB; uniform highp sampler2D uZ; uniform vec2 uS; uniform float uHurt,uFlash,uGray,uCalm;
 ${GLSL_COMMON}
 float lin(ivec2 p){float z=texelFetch(uZ,clamp(p,ivec2(0),ivec2(uS)-1),0).r*2.-1.;return 2.*.2*170./(170.2-z*169.8);}
 void main(){
@@ -284,7 +289,7 @@ void main(){
  ivec2 O[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1));
  for(int i=0;i<4;i++){float e=lin(p+O[i]);vec4 m=texelFetch(uN,clamp(p+O[i],ivec2(0),ivec2(uS)-1),0);
   float th=.22+e*.045;
-  if(d-e>th)ol=max(ol,smoothstep(34.,10.,e));
+  if(d-e>th)ol=max(ol,uCalm>.5?((m.a>.55&&m.a<.65)?1.:.45*smoothstep(20.,7.,e)):smoothstep(34.,10.,e));
   else if(abs(d-e)<.07&&n.a>.4&&n.a<.7){float k=dot(n.xyz*2.-1.,m.xyz*2.-1.);if(k<.62&&n.y>m.y+.06)hi=max(hi,smoothstep(20.,6.,d));}
  }
  c=c*(1.+hi*.38)+hi*.02;
@@ -294,7 +299,7 @@ void main(){
  vec2 q=vU*2.-1.;float v=dot(q,q);c*=1.-.24*smoothstep(.5,1.9,v);
  c=mix(c,vec3(.5,.0,.05),uHurt*smoothstep(.35,1.7,v+bayer()*.25));
  c=mix(c,vec3(1.,.85,.8),uFlash);
- float L=30.;c=floor(c*L+bayer())/L;
+ float L=uCalm>.5?42.:30.;c=floor(c*L+(uCalm>.5?mix(.5,bayer(),.35):bayer()))/L;
  o=vec4(c,1.);}`;
 
 /* ---------- Geometrie-Baukasten ---------- */
@@ -447,7 +452,7 @@ class Renderer {
     const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };
     const LP4 = new Float32Array(32), LC = new Float32Array(24); this.lights.slice(0, 8).forEach((l, i) => { LP4.set([l.x, l.y, l.z, l.r], i * 4); LC.set(l.c, i * 3); });
     const common = (u, st) => {
-      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, S.cam); gl.uniform3fv(u.uMoon, md); gl.uniform1f(u.uTime, S.time); gl.uniform1f(u.uRed, this.red); gl.uniform1f(u.uStatic, st); gl.uniform3f(u.uFocus, f[0], f[1] + 1, f[2]);
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, S.cam); gl.uniform3fv(u.uMoon, md); gl.uniform1f(u.uTime, S.time); gl.uniform1f(u.uRed, this.red); gl.uniform1f(u.uStatic, st); gl.uniform1f(u.uCalm, G.set.gfx ? 1 : 0); gl.uniform3f(u.uFocus, f[0], f[1] + 1, f[2]);
       gl.uniformMatrix4fv(u.uLVP, false, LVP); gl.uniform4fv(u.uPL, LP4); gl.uniform3fv(u.uPC, LC); gl.uniform1f(u.uGhost, 0); gl.uniform1f(u.uGrow, 0); gl.uniform4fv(u.uAsh, Z4); { const t = this.th; gl.uniform3fv(u.uAL, t.aL); gl.uniform3fv(u.uAH, t.aH); gl.uniform3fv(u.uSun, t.sun); gl.uniform3fv(u.uFog, t.fog); gl.uniform1f(u.uLava, t.lava ? 1 : 0); gl.uniform1f(u.uWater, t.water ? 1 : 0); } gl.uniform4fv(u.uTint, Z4); gl.uniform1f(u.uHero, 0); gl.uniform1f(u.uFaceI, -1);
       ['uSh', 'uAtlas', 'uTrunk', 'uFloorL', 'uFloorD', 'uStone'].forEach((n, i) => gl.uniform1i(u[n], i));
     };
@@ -472,7 +477,7 @@ class Renderer {
     const pass = (dst, a, x, y, first) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); bind(0, a); gl.uniform2f(u.uD, x, y); gl.uniform1f(u.uFirst, first); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     bind(1, this.nT); pass(this.bl[0], this.cT, 1 / this.w, 1 / this.h, 1); bind(1, null); pass(this.bl[1], this.bl[0].t, 1 / this.bw, 0, 0); pass(this.bl[0], this.bl[1].t, 0, 1 / this.bh, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); u = P.post.u; gl.useProgram(P.post.p); bind(0, this.cT); bind(1, this.nT); bind(2, this.zT); bind(3, this.bl[0].t);
-    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uZ, 2); gl.uniform1i(u.uB, 3); gl.uniform2f(u.uS, this.w, this.h); gl.uniform1f(u.uHurt, S.hurt || 0); gl.uniform1f(u.uFlash, S.flash || 0); gl.uniform1f(u.uGray, S.gray || 0);
+    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uZ, 2); gl.uniform1i(u.uB, 3); gl.uniform2f(u.uS, this.w, this.h); gl.uniform1f(u.uHurt, S.hurt || 0); gl.uniform1f(u.uFlash, S.flash || 0); gl.uniform1f(u.uGray, S.gray || 0); gl.uniform1f(u.uCalm, G.set.gfx ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     bind(2, null); bind(0, null); gl.bindVertexArray(null);
   }

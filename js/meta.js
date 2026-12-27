@@ -1,10 +1,19 @@
 /* Dauerhafter Fortschritt: Perlen, Wurzeln, Aussehen. Lokal und, wenn möglich, im Konto gespeichert */
 'use strict';
-const UPS = { // Preis wächst je Stufe um den Faktor f
-  herz: { n: 'Starkes Herz', s: '+10 Leben', ic: 'b3', max: 5, p: 12, f: 1.75 }, stahl: { n: 'Alter Stahl', s: 'Klinge +5 %', ic: 'k1', max: 5, p: 14, f: 1.75 }, saat: { n: 'Tiefe Saat', s: 'Fähigkeiten +6 %', ic: 'f3', max: 5, p: 14, f: 1.75 },
-  schritt: { n: 'Leichter Schritt', s: '+3 % Lauftempo', ic: 'it_feder', max: 3, p: 18, f: 2 }, beutel: { n: 'Saatbeutel', s: 'Start mit +40 Essenz', ic: 'it_pollen', max: 3, p: 10, f: 2 }, wurzel: { n: 'Feste Wurzel', s: 'Beim Tod bleiben 5 % mehr', ic: 'f1', max: 3, p: 20, f: 2 },
-  erbe: { n: 'Erbstück', s: 'Start mit einem Fund', ic: 'p_chest', max: 2, p: 65, f: 2.6 }, knospe: { n: 'Frühe Knospe', s: 'Start mit der ersten Attacke', ic: 'f2', max: 1, p: 90, f: 1 }, fruehling: { n: 'Zweiter Frühling', s: 'Einmal pro Lauf wieder aufstehen', ic: 'b5', max: 1, p: 240, f: 1 }
+const UPS = { // v: Zuwachs je Stufe, tiefer wird er größer. Preis wächst je Stufe um den Faktor f
+  herz: { n: 'Starkes Herz', t: '+# Leben', ic: 'b3', v: [8, 10, 12, 15, 25], p: 12, f: 1.75 }, stahl: { n: 'Alter Stahl', t: '+# % Waffenschaden', ic: 'k1', v: [4, 5, 6, 8, 12], p: 14, f: 1.75 }, saat: { n: 'Tiefe Saat', t: '+# % Attackenschaden', ic: 'f3', v: [5, 6, 7, 9, 13], p: 14, f: 1.75 },
+  schritt: { n: 'Leichter Schritt', t: '+# % Lauftempo', ic: 'it_feder', v: [3, 3, 5], p: 18, f: 2 }, beutel: { n: 'Saatbeutel', t: '+# Essenz zum Start', ic: 'it_pollen', v: [35, 45, 70], p: 10, f: 2 }, wurzel: { n: 'Feste Wurzel', t: 'Beim Tod bleiben # % mehr Perlen', ic: 'f1', v: [4, 5, 8], p: 20, f: 2 },
+  erbe: { n: 'Erbstück', t: 'Start mit # Fund', ic: 'p_chest', v: [1, 1], p: 65, f: 2.6 }, knospe: { n: 'Frühe Knospe', t: 'Start mit der ersten Attacke', ic: 'f2', v: [1], p: 90, f: 1 }, fruehling: { n: 'Zweiter Frühling', t: 'Einmal pro Lauf wieder aufstehen', ic: 'b5', v: [1], p: 240, f: 1 }
 };
+for (const k in UPS) UPS[k].max = UPS[k].v.length;
+/* Wurzelwerk: [Art, Stufe, x, y in % der Schnittansicht, davor nötig] */
+const ROOTS = [
+  ['herz', 0, 30, 31], ['herz', 1, 20, 43], ['herz', 2, 11, 56], ['herz', 3, 17, 69], ['herz', 4, 8, 82], ['fruehling', 0, 19, 93, 'herz4'],
+  ['stahl', 0, 42, 33], ['stahl', 1, 35, 46], ['stahl', 2, 28, 59], ['stahl', 3, 35, 72], ['stahl', 4, 29, 85],
+  ['saat', 0, 53, 35], ['saat', 1, 49, 49], ['saat', 2, 45, 62], ['saat', 3, 50, 75], ['saat', 4, 44, 89], ['knospe', 0, 59, 85, 'saat3'],
+  ['wurzel', 0, 65, 32], ['wurzel', 1, 61, 46], ['wurzel', 2, 60, 61], ['schritt', 0, 74, 43, 'wurzel0'], ['schritt', 1, 72, 57], ['schritt', 2, 70, 73],
+  ['beutel', 0, 82, 31], ['beutel', 1, 89, 43], ['beutel', 2, 84, 56], ['erbe', 0, 91, 69, 'beutel2'], ['erbe', 1, 83, 83]
+].map(([k, i, x, y, r]) => ({ id: k + i, k, i, x, y, req: r || (i ? k + (i - 1) : null) }));
 const SKINS = {
   hose: { n: 'Hose', L: { avocado: { n: 'Avocado', p: 0, c: ['#d3ea34', '#3f8a2a', '#8c4725'] }, kirsche: { n: 'Kirsche', p: 25, c: ['#f6bccb', '#c5203c', '#4c7a3a'] }, melone: { n: 'Melone', p: 40, c: ['#a9e0c4', '#e5455c', '#2f7a44'] }, zitrone: { n: 'Zitrone', p: 60, c: ['#5fb4d8', '#f8dc3e', '#5a9a34'] }, schaedel: { n: 'Schädel', p: 120, c: ['#1d1a28', '#e9e0d2', '#c5203c'] } } },
   klinge: { n: 'Klinge', L: { rubin: { n: 'Bordeaux', p: 0, c: [0x5f0a1b, 0x741226, 0x6d0d20, 0x74101f], t: [.78, .05, .16] }, schnee: { n: 'Schnee', p: 50, c: [0xc9d2e2, 0xe8edf6, 0xf3c04a, 0x8a96ac], t: [.62, .72, .92] }, nacht: { n: 'Nacht', p: 80, c: [0x3f1c86, 0x5a2cb4, 0xb07cff, 0x2c1460], t: [.45, .2, .95] }, gift: { n: 'Gift', p: 110, c: [0x3f7a16, 0x62a81e, 0xd3ea34, 0x2a5212], t: [.42, .75, .1] }, gold: { n: 'Gold', p: 200, c: [0xa86a12, 0xd8951e, 0xffe08a, 0x7a4a10], t: [.95, .6, .12] } } },
@@ -25,8 +34,8 @@ const Meta = (() => {
     if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
   }
   const skey = (g, k) => SKINS[g].tier ? 'c_' + k : g === 'pistole' ? 'p_' + k : k; // Kirsche und Gold gibt es in mehreren Gruppen
-  const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, wl = k => (D.a[k] || 0) + 1, own = (g, k) => !SKINS[g].L[k].p || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
-  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const k in q.a) for (let i = 1; i <= q.a[k]; i++) n -= wcost(i); for (const g in SKINS) if (!(SKINS[g].tier > 1)) for (const k in SKINS[g].L) if (q.s[skey(g, k)]) n -= SKINS[g].L[k].p; for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own]) n -= ATT[k].p; return Math.max(0, n); }
+  const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, own = (g, k) => !SKINS[g].L[k].p || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
+  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const g in SKINS) if (!(SKINS[g].tier > 1)) for (const k in SKINS[g].L) if (q.s[skey(g, k)]) n -= SKINS[g].L[k].p; for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own]) n -= ATT[k].p; return Math.max(0, n); }
   const so = o => Object.entries(o || {}).sort((a, b) => a[0] < b[0] ? -1 : 1), str = q => JSON.stringify([q.g || 0, so(q.e), so(q.p), so(q.u), so(q.s), so(q.a), so(q.b), so(q.w)]), used = q => q.g || q.w.t || q.b.r || Object.keys(q.e).length || Object.keys(q.p || {}).length;
   function local(i) { try { localStorage.setItem(KEY(i), JSON.stringify({ ...all[i], dev })); localStorage.setItem('blutbluete-stand', no); } catch (e) { } }
   function save(i = no) { local(i); push(i); }
@@ -50,19 +59,18 @@ const Meta = (() => {
     if (o[1] !== id[1]) { SWC = k.c; const o2 = Models.sword; Models.sword = R3.mesh(buildSword()); SWC = SKINS.klinge.L.rubin.c; if (o2) R3.free(o2); R3.trailC = k.t; } if (o[3] !== id[3]) { const o3 = Models.gun; Models.gun = R3.mesh(buildGun(p.c)); if (o3) R3.free(o3); }
   }
   return {
-    load, sync, look, save, cost, lvl, wl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
+    load, sync, look, save, cost, lvl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
     use(i) { no = i; D = all[i]; pv = {}; look(); local(i); }, wipe(i) { all[i] = blank(all[i].g + 1); if (i === no) { D = all[i]; pv = {}; look(); } save(i); },
     bank(n, r) { D.p[dev] = (D.p[dev] || 0) + Math.max(0, Math.round(n)); if (r) { const b = D.b, t = Math.floor(r.time); if (r.stage > b.s || r.stage === b.s && t > b.t) { b.s = r.stage; b.t = t; } b.k = Math.max(b.k, r.kills); b.r++; } save(); },
     buy(k) { const l = lvl(k); if (l >= UPS[k].max || ess() < cost(k, l)) return false; D.u[k] = l + 1; save(); return true; },
-    upArm(k) { const l = wl(k); if (l >= WMAX || ess() < wcost(l)) return false; D.a[k] = l; save(); return true; },
     preview(g, k) { pv = g ? { ...pv, [g]: k } : {}; look(); }, prev: () => pv,
     wear(g, k) { if (!own(g, k)) { if (ess() < SKINS[g].L[k].p) return false; D.s[skey(g, k)] = 1; } D.w[g] = k; delete pv[g]; stamp1(); look(); save(); return true; },
     arm(k) { D.w.arm = k; delete pv.arm; stamp1(); save(); }, buyA(id) { if (ownA(id)) return true; if (ess() < ATT[id].p) return false; D.s[ATT[id].own] = 1; save(); return true; },
     kit: w => readKit(w, D.w[w + 'K']).map((id, i) => ownA(id) ? id : KIT0[w][i]), setKit(w, i, id) { const L = this.kit(w), j = L.indexOf(id); if (!ownA(id) || !fitsKit(id, w, i)) return false; if (j >= 0) L[j] = L[i]; L[i] = id; D.w[w + 'K'] = L.join(); stamp1(); save(); return true; }
   };
 })();
-const U = k => Meta.lvl(k);
+const U = k => Meta.lvl(k), UB = k => UPS[k].v.slice(0, Meta.lvl(k)).reduce((a, b) => a + b, 0);
 /* Umrechnung am Ende des Laufs: Essenz aus dem Lauf wird zu Perlen für den Garten */
-const RATE = 100, harvest = () => Math.min(3, 1 + .5 * (Math.floor(run.stage / 4) - 1)), keepRate = () => .5 + .05 * U('wurzel');
+const RATE = 100, harvest = () => Math.min(3, 1 + .5 * (Math.floor(run.stage / 4) - 1)), keepRate = () => .5 + UB('wurzel') / 100;
 function tallyEss() { const d = run.ess - (run.ess0 === undefined ? run.ess : run.ess0); if (d > 0) run.sum += d; run.ess0 = run.ess; }
 const pearls = home => Math.floor(run.sum / RATE * (home ? harvest() : keepRate()));

@@ -109,7 +109,7 @@ const Sound = (() => {
   };
   const choirS = t => [50, 57, 62, 65].forEach(m => tone('sawtooth', N(m), N(m), t, 2.4, .05, [bus.sfx, bus.revS], { a: .2, lp: 760, ft: 'bandpass', q: 5 }));
   return {
-    init, set, vol, play(n, p) { if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (t - (last[n] || 0) < (n === 'growl' ? .7 : .035)) return; last[n] = t; FX[n](t + .001, p); },
+    init, set, vol, play(n, p) { if (G.quiet && n !== 'ui' && n !== 'learn' && n !== 'no' && n !== 'ok' && n !== 'tick') return; if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (t - (last[n] || 0) < (n === 'growl' ? .7 : .035)) return; last[n] = t; FX[n](t + .001, p); },
     mode(m) { if (m === mode) return; const slow = { menu: 1, calm: 1, over: 1 }; if (!slow[m] || !slow[mode]) step = 0; else step &= ~15; mode = m; }, heat(h) { heat = h; },
     pause(p) { if (!ac) return; p ? ac.suspend() : ac.resume(); }, get on() { return !!ac && ac.state === 'running'; }, FX, get ctx() { return ac; }
   };

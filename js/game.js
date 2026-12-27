@@ -111,14 +111,14 @@ const shake = v => G.shake = Math.max(G.shake, v * G.set.shake);
 
 /* ---------- Held ---------- */
 function newHero() { return { x: 0, z: 3, yaw: Math.PI, y: 0, vx: 0, vz: 0, hp: 100, st: 'move', t: 0, combo: 0, comboT: 0, pose: new Float32Array(P.idle), prev: new Float32Array(P.idle), ph: 0, inv: 0, cd: { s1: 0, s2: 0, s3: 0, s4: 0, dodge: 0 }, lean: 0, sq: 0, py: Math.PI, hv0: 0, hv1: 0, gauge: 0, hitCd: 0, streak: 0, streakT: 0, regen: 0, buff: {}, flash: 0, spin: 0, rig: new Rig(HM), sway: 0 }; }
-const maxHp = () => Math.round((100 + (run ? run.lvl - 1 : 0) * 3 + it('flasche') * 20 + U('herz') * 10) * (sg('riese') ? 1.5 : 1) * (sg('glas') ? .5 : 1));
-const tempo = () => 1 + (sg('wind') ? .3 : 0) + (run ? Math.min(.12, run.lvl * .002) : 0) + (hero.boost > 0 ? .25 : 0) + it('feder') * .08 + U('schritt') * .03;
+const maxHp = () => Math.round((100 + (run ? run.lvl - 1 : 0) * 3 + it('flasche') * 20 + UB('herz')) * (sg('riese') ? 1.5 : 1) * (sg('glas') ? .5 : 1));
+const tempo = () => 1 + (sg('wind') ? .3 : 0) + (run ? Math.min(.12, run.lvl * .002) : 0) + (hero.boost > 0 ? .25 : 0) + it('feder') * .08 + UB('schritt') / 100;
 const gy = (x, z) => World.gy(x, z);
 const CDS = { s1: () => lv('b4') ? 4 : 6, s2: () => 10, s3: () => 8, s4: () => 34 };
 function startRun(goal = 'horde', th) {
   hero = newHero(); clearAll(); G.punch = 0; Meta.preview(); Meta.look();
-  run = { D: 1, mt: 0, drain: 0, garden: null, stage: 1, path: [], arm: Meta.has('arm'), aki: Meta.wl(Meta.has('arm')) >= AKIMBO, w: {}, alt: {}, lo: Meta.kit(Meta.has('arm')), sum: 0, tp: 'idle', ch: 0, need: 0, prompt: '', spawnT: 0, kills: 0, ess: 0, lvl: 1, xp: 0, sk: { f1: 1 }, rk: {}, wp: 0, sg: {}, opened: 0, left: 150, phase: 'break', t: 3.4, items: {}, last: false, moon: 0, moonT: 0, time: 0, dealt: 0, planted: 0 };
-  run.ess = U('beutel') * 40; if (U('knospe')) giveSkill('s1'); booms = []; echos = []; for (let i = 0; i < U('erbe'); i++) { const k = pick(Object.keys(ITEMS)); run.items[k] = it(k) + 1; } hero.hp = maxHp(); G.state = 'play'; G.slow = 1; R3.red = 0; Sound.mode('calm'); I.buf = {}; UI.show(null); UI.arm(); UI.tut(null); const tu = tutWanted(); if (tu) { goal = 'horde'; th = THEMES[0]; } enter(goal, th || pick(THEMES)); if (tu) startTut();
+  run = { D: 1, mt: 0, drain: 0, garden: null, stage: 1, path: [], arm: Meta.has('arm'), aki: false, w: {}, alt: {}, lo: Meta.kit(Meta.has('arm')), sum: 0, tp: 'idle', ch: 0, need: 0, prompt: '', spawnT: 0, kills: 0, ess: 0, lvl: 1, xp: 0, sk: { f1: 1 }, rk: {}, wp: 0, sg: {}, opened: 0, left: 150, phase: 'break', t: 3.4, items: {}, last: false, moon: 0, moonT: 0, time: 0, dealt: 0, planted: 0 };
+  run.ess = UB('beutel'); if (U('knospe')) giveSkill('s1'); booms = []; echos = []; for (let i = 0; i < U('erbe'); i++) { const k = pick(Object.keys(ITEMS)); run.items[k] = it(k) + 1; } hero.hp = maxHp(); G.state = 'play'; G.slow = 1; R3.red = 0; Sound.mode('calm'); I.buf = {}; UI.show(null); UI.arm(); UI.tut(null); const tu = tutWanted(); if (tu) { goal = 'horde'; th = THEMES[0]; } enter(goal, th || pick(THEMES)); if (tu) startTut();
 }
 function enter(goal, th) { useMap(th); run.opened = 0; run.swarm = 0; run.swt = 0; run.pickT = 0; place(); G.aim = null; run.path.push({ goal, th }); arrive(); setGoal(goal); }
 function place() { const [x, z, a] = World.start; Object.assign(hero, { x, z, yaw: a, vx: 0, vz: 0, st: 'move' }); cam.x = x; cam.z = z; cam.yaw = a; cam.gy = gy(x, z); World.flood(x, z); }
@@ -150,7 +150,7 @@ function drawBolts(S) {
 }
 const armed = () => !(run && run.sky); // Schwert steht gerade am Himmel?
 function begin(name) {
-  const a = { ...ATK[name], d: ATK[name].d / (1 + it('dorn') * .1 + run.wp * .03 + (run.aki ? .1 : 0)) }; let dir = G.free ? cam.yaw : hero.yaw; const t = G.aim = aim();
+  const a = { ...ATK[name], d: ATK[name].d / (1 + it('dorn') * .1 + run.wp * .03 + (run.aki ? .05 : 0)) }; let dir = G.free ? cam.yaw : hero.yaw; const t = G.aim = aim();
   if (t) dir = Math.atan2(t.x - hero.x, t.z - hero.z); hero.st = 'atk'; hero.t = 0; hero.atk = a; hero.an = name; hero.dir = dir; hero.hi = 0; hero.tgt = t; hero.snd = false; hero.from = new Float32Array(hero.pose);
 }
 function press(b) { I.buf[b] = b === 'use' ? .8 : .28; }
@@ -164,10 +164,10 @@ function tryAct() { // liefert true, wenn eine Aktion beginnt
 }
 function cast(k, d) { if (k === 'bloom') hero.cs = 'bloom'; hero.st = 'cast'; hero.t = 0; hero.ck = k; hero.cdur = d; hero.did = 0; hero.from = new Float32Array(hero.pose); const t = nearest(hero.x, hero.z, 12, hero.yaw, 3.2); const i = inputDir(); hero.dir = G.free ? cam.yaw : k === 's1' ? (t ? Math.atan2(t.x - hero.x, t.z - hero.z) : i ? Math.atan2(i.x, i.z) : hero.yaw) : hero.yaw; if (k === 'bloom') { hero.inv = 1.3; Sound.play('petal'); } if (k === 's3' && (!isGun() || run.alt.s3)) { Sound.play('spin'); } if (k !== 's1' && k !== 'bloom' && !G.free && (isGun() || run.alt[k])) hero.dir = i ? Math.atan2(i.x, i.z) : t ? Math.atan2(t.x - hero.x, t.z - hero.z) : hero.yaw; hero.bt = t; hero.cut = new Set(); if (k === 's4') { hero.inv = 1.3; Sound.play(isGun() ? 'pump' : 'moon'); } }
 const alive = f => f.st !== 'dead' && f.st !== 'bloom' && f.st !== 'rose';
-function dmgMul() { return (1 + run.wp * .16) * (1 + (run.lvl - 1) * .02) * (sg('glas') ? 2 : 1) * (sg('riese') ? 1.3 : 1) * (1 + (Meta.wl(run.arm) - 1) * .06) * (1 + lv('k1') * .15) * (1 + it('stein') * .12) * (1 + lv('k6') * .06) * (1 + U('stahl') * .05) * (hero.buff.dmg > 0 ? 2 : 1); }
-const skMul = () => dmgMul() * (1 + .35 * Math.max(0, rk(hero.cs) - 1)) * (1 + lv('f6') * .1) * (1 + U('saat') * .06);
+function dmgMul() { return (1 + run.wp * .16) * (1 + (run.lvl - 1) * .02) * (sg('glas') ? 2 : 1) * (sg('riese') ? 1.3 : 1) * (1 + lv('k1') * .15) * (1 + it('stein') * .12) * (1 + lv('k6') * .06) * (1 + UB('stahl') / 100) * (hero.buff.dmg > 0 ? 2 : 1); }
+const skMul = () => dmgMul() * (1 + .35 * Math.max(0, rk(hero.cs) - 1)) * (1 + lv('f6') * .1) * (1 + UB('saat') / 100);
 function hitArc(a) {
-  let n = 0; for (const f of foes) { if (!alive(f) || f.st === 'rise' && f.t < .6) continue; const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz); if (d - f.rad > a.rng * hsc()) continue; if (d > .9 && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) > a.arc + f.rad * .3) continue; hurtFoe(f, a.dmg * dmgMul() * (run.aki && !isGun() ? 1.4 : 1) * rnd(.9, 1.12), { light: hero.an === 'l3', kb: a.kb, dx: dx / (d || 1), dz: dz / (d || 1), brk: a.break, bleed: 1 }); n++; }
+  let n = 0; for (const f of foes) { if (!alive(f) || f.st === 'rise' && f.t < .6) continue; const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz); if (d - f.rad > a.rng * hsc()) continue; if (d > .9 && Math.abs(angDiff(hero.yaw, Math.atan2(dx, dz))) > a.arc + f.rad * .3) continue; hurtFoe(f, a.dmg * dmgMul() * (run.aki && !isGun() ? 1.22 : 1) * rnd(.9, 1.12), { light: hero.an === 'l3', kb: a.kb, dx: dx / (d || 1), dz: dz / (d || 1), brk: a.break, bleed: 1 }); n++; }
   if (n) { G.stop = a.break ? .085 : hero.an === 'l3' ? .025 : .045; shake(a.break ? .34 : hero.an === 'l3' ? .06 : .16); }
   return n;
 }
@@ -200,8 +200,8 @@ function plotGarden() { const T = World.tp, L = []; for (let i = 0; i < 330; i++
 function growGarden(x, z, ch) { const L = run.garden, on = L.filter(q => q.t !== null).length, n = Math.round(L.length * ch) - on; if (n <= 0) return; L.filter(q => q.t === null).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, n).forEach((q, i) => { q.t = -i * .035; }); run.gdirty = 2.2 + n * .035; Sound.play('petal'); petals(x, .5, z, 14, .8); }
 const DROPN = { heal: ['Frisches Herz', 'Leben aufgefüllt'], dmg: ['Doppelte Klinge', '15 s doppelter Schaden'], one: ['Todeskuss', '10 s: Jeder Hieb tötet'] };
 const DROPC = { heal: [.85, .12, .2], dmg: [.95, .72, .25], one: [.72, .55, .95], item: [1, .82, .4] };
-function drop(x, z, k) { Sound.play('petal'); drops.push({ x, z, k: k || pick(hero.hp < maxHp() * .5 ? ['heal', 'heal', 'dmg'] : ['heal', 'dmg', 'one']), t: 0 }); }
-function dropItem(x, z, from) { for (let i = 0; i < 12 && World.wk(x, z) > -1; i++) { x = lerp(x, hero.x, .25); z = lerp(z, hero.z, .25); } drops.push({ x, z, k: 'item', it: pick(Object.keys(ITEMS)), t: 0, fx: from ? from.x : x, fz: from ? from.z : z, hop: from ? .75 : .45 }); Sound.play('pick'); if (!from) beam(x, z, .8, 9, .7, [1, .82, .4]); petals(x, 1, z, 20); }
+function drop(x, z, k) { if (run.demo) return; Sound.play('petal'); drops.push({ x, z, k: k || pick(hero.hp < maxHp() * .5 ? ['heal', 'heal', 'dmg'] : ['heal', 'dmg', 'one']), t: 0 }); }
+function dropItem(x, z, from) { if (run.demo) return; for (let i = 0; i < 12 && World.wk(x, z) > -1; i++) { x = lerp(x, hero.x, .25); z = lerp(z, hero.z, .25); } drops.push({ x, z, k: 'item', it: pick(Object.keys(ITEMS)), t: 0, fx: from ? from.x : x, fz: from ? from.z : z, hop: from ? .75 : .45 }); Sound.play('pick'); if (!from) beam(x, z, .8, 9, .7, [1, .82, .4]); petals(x, 1, z, 20); }
 function takeDrop(d) {
   Sound.play('pick'); petals(d.x, 1, d.z, 14); if (d.k === 'item') { run.items[d.it] = it(d.it) + 1; if (d.it === 'flasche') heal(maxHp()); UI.banner(ITEMS[d.it].n, ITEMS[d.it].s, 'it_' + d.it); return; }
   UI.banner(DROPN[d.k][0], DROPN[d.k][1], 'd_' + d.k); if (d.k === 'heal') heal(maxHp() * .5, true); if (d.k === 'dmg') hero.buff.dmg = 15; if (d.k === 'one') hero.buff.one = 10;
@@ -280,7 +280,7 @@ function stepHero(dt) {
   const h = hero; h.t += dt; h.inv -= dt; if (h.boost > 0) h.boost -= dt; if (h.coc > 0) h.coc -= dt; h.comboT -= dt; h.flash = Math.max(0, h.flash - dt * 5); for (const k in h.cd) h.cd[k] = Math.max(0, h.cd[k] - dt); for (const k in h.buff) h.buff[k] -= dt; for (const k in I.buf) I.buf[k] -= dt;
   h.streakT -= dt; if (h.streakT <= 0) h.streak = 0; h.regen -= dt; if (h.regen <= 0 && h.st !== 'dead') h.hp = Math.min(maxHp(), h.hp + dt * .8);
   const d = inputDir(); let on = false; if (h.st !== 'atk') G.aim = aim(); else if (G.aim && !alive(G.aim)) G.aim = aim();
-  if (h.st === 'move') { if (!tryAct() && armed() && !isGun() && (G.free ? inView() : G.aim && reach(G.aim) < 2.25)) { if (h.comboT <= 0) h.combo = 0; h.combo = h.combo % 4 + 1; begin('l' + h.combo); } else if (h.st === 'move' && d && !aiming()) { const a = Math.atan2(d.x, d.z); h.yaw += angDiff(h.yaw, a) * (1 - Math.exp(-dt * 14)); } }
+  if (h.st === 'move') { if (!tryAct() && !run.demo && armed() && !isGun() && (G.free ? inView() : G.aim && reach(G.aim) < 2.25)) { if (h.comboT <= 0) h.combo = 0; h.combo = h.combo % 4 + 1; begin('l' + h.combo); } else if (h.st === 'move' && d && !aiming()) { const a = Math.atan2(d.x, d.z); h.yaw += angDiff(h.yaw, a) * (1 - Math.exp(-dt * 14)); } }
   if (h.st === 'move') { const s = d ? 6.3 * tempo() * d.s * (aiming() ? .84 : 1) : 0, k = 1 - Math.exp(-dt * (World.th.snow ? d ? 5.5 : 3 : 13)); h.vx += ((d ? d.x * s : 0) - h.vx) * k; h.vz += ((d ? d.z * s : 0) - h.vz) * k; const f = Math.sin(h.ph); if (Math.hypot(h.vx, h.vz) > 2 && Math.sign(f) !== h.fs) { h.fs = Math.sign(f); Sound.play('step'); } }
   else if (h.st === 'atk') {
     const a = h.atk, u = h.t / a.d; h.yaw += angDiff(h.yaw, h.dir) * (1 - Math.exp(-dt * 22)); if (!h.snd && u > a.tr[0]) { h.snd = true; Sound.play(a.snd, rnd(.85, 1.2)); }
@@ -409,9 +409,7 @@ function nextMap() { // Wegwahl, dann Reise
     G.state = 'travel'; run.stage++; run.D += .3; UI.wipe(() => { clearAll(); run.tp = 'idle'; run.ch = 0; run.garden = null; run.home = null; run.phase = 'break'; run.t = 3; run.mt = 0; run.moonT = 0; run.sky = null; run.storm = null; run.w = {}; run.called = false; R3.red = 0; I.buf = {}; hero.reload = 0; hero.aimT = 0; G.state = 'play'; enter(o.goal, o.th); });
   });
 }
-function stepRun(dt) {
-  run.time += dt; run.t -= dt;
-  stepPods(dt); stepRules(dt); if (G.state !== 'play') return; stepStorm(dt); stepWater(dt); if (run.moonT > 0) run.moonT -= dt; if (run.home) run.home.t += dt;
+function stepSky(dt) {
   if (run.sky) { const k = run.sky, h = hero; k.t += dt; k.kick *= Math.exp(-dt * 9); const tx = h.x + Math.sin(cam.yaw) * 8, tz = h.z + Math.cos(cam.yaw) * 8, ty = 7.3 + Math.sin(G.time * 2) * .15;
     if (k.st === 'up') { const u = clamp(k.t / .42, 0, 1), e = 1 - (1 - u) ** 3; k.x = lerp(k.fx, tx, e); k.y = lerp(k.fy, ty, e); k.z = lerp(k.fz, tz, e); if (u >= 1) { k.st = 'on'; Sound.play('blade'); shake(.35); star(k.x, k.y - 2, k.z, 4.5, [1, .25, .3]); ring(k.x, k.z, 6, .6, [1, .2, .28, 1], .2, 6); } }
     else if (k.st === 'on') { const q = 1 - Math.exp(-dt * 3.2); k.x += (tx - k.x) * q; k.z += (tz - k.z) * q; k.y = ty; run.moon -= dt;
@@ -419,6 +417,11 @@ function stepRun(dt) {
       if (run.moonT <= .5) { k.st = 'back'; k.t = 0; k.fx = k.x; k.fy = k.y; k.fz = k.z; } }
     else { const m = h.rig.w[5], u = clamp(k.t / .4, 0, 1), e = u * u; k.x = lerp(k.fx, m[12], e); k.y = lerp(k.fy, m[13], e); k.z = lerp(k.fz, m[14], e); if (u >= 1) { run.sky = null; h.sq = 1; Sound.play('perfect'); shake(.25); star(m[12], m[13], m[14], 2.6, [1, .35, .4]); petals(h.x, 1.2, h.z, 24, 1.2); } }
     if (Math.random() < .8) part({ x: k.x + rnd(-.8, .8), y: k.y - rnd(0, 4), z: k.z + rnd(-.8, .8), vx: rnd(-1, 1), vy: rnd(-1, 1), vz: rnd(-1, 1), g: .4, s: .08, k: 1, c: pick(PE), l: .9, asp: .6, vr: 5, em: 1 }); }
+}
+function stepRun(dt) {
+  run.time += dt; run.t -= dt;
+  stepPods(dt); stepRules(dt); if (G.state !== 'play') return; stepStorm(dt); stepWater(dt); if (run.moonT > 0) run.moonT -= dt; if (run.home) run.home.t += dt;
+  stepSky(dt);
   R3.red += ((run.moonT > 0 ? 1 : run.swarm ? .85 : 0) - R3.red) * (1 - Math.exp(-dt * 2.2));
   const T = World.tp, n = foes.filter(f => alive(f) && !f.sleep).length, act = run.tp === 'active', late = false; run.mt += dt;
   stepGoal(dt); if (run.tut && stepTut(dt)) return; if (run.phase === 'open') return; const w = run.D | 0, gk = run.goal ? run.goal.k : '', rush = gk === 'rush' && !run.swarm; run.D += dt / 60 * .55 * 1.12 ** (run.stage - 1) * (late ? 2.6 : 1) * (rush ? .5 : 1); if ((run.D | 0) > w) Sound.play('round');
@@ -471,7 +474,7 @@ function draw() {
   const add = (x, y, z, s, c, a, r, asp, k) => { if (n >= R3.partMax) return; const o = n++ * 12; D[o] = x; D[o + 1] = y; D[o + 2] = z; D[o + 3] = s; D[o + 4] = c[0]; D[o + 5] = c[1]; D[o + 6] = c[2]; D[o + 7] = a; D[o + 8] = r; D[o + 9] = asp; D[o + 10] = k; };
   if (G.state === 'menu' || G.state === 'load' || G.state === 'launch') {
     drawMenu(S, asp);
-  } else {
+  } else if (G.state === 'demo') Demo.look(S, asp); else {
     const port = asp < .9, dist = (port ? 7.3 : 6.1) + (foes.some(f => f.type === 'boss' && alive(f)) ? 1.6 : 0) + (run.sky ? 2.2 : 0); G.up = lerp(G.up || 0, run.sky ? 1.5 : 0, .06); G.cine = H.st === 'cast' && H.ck === 'bloom' && H.did < 1 ? 1 : 0; cam.dist += ((G.cine ? 3.3 : dist) - cam.dist) * (G.cine ? .09 : .05); if (run.intro > 0) run.intro -= .0167; const iv = run.intro > 0 ? ease(clamp(run.intro / 1.5, 0, 1)) : 0, CY = cam.yaw + iv * 2.3, CD = cam.dist + iv * 2.5, CP = clamp(cam.pitch - iv * .22, .05, 1.1), cp = Math.cos(CP), sp = Math.sin(CP), q = G.shake * .3, sx = (Math.random() - .5) * q, sy = (Math.random() - .5) * q;
     S.fov = (port ? 1.12 : .92) * (1 + (G.punch || 0) * .1); S.cam = [cam.x - Math.sin(CY) * cp * CD + sx, cam.gy + 1.25 + sp * CD + sy, cam.z - Math.cos(CY) * cp * CD + sx]; S.cam[1] = Math.max(S.cam[1], gy(S.cam[0], S.cam[2]) + .55); S.target = [cam.x + sx, cam.gy + 1.25 + G.up + sy + (H.st === 'land' ? Math.min(H.y * .35, 2.4) : 0), cam.z]; S.focus = [H.x, gy(H.x, H.z), H.z]; S.shR = 14; S.roll = sx * .15;
   }
@@ -529,7 +532,8 @@ function billboard(S, x, y, z, s) { const m = M4.look(S.cam, S.target), o = new 
 let lastT = 0, fAvg = 16, fN = 0;
 function tickGame(raw) {
   let dt = raw; if (G.slowT > 0) { G.slowT -= raw; if (G.slowT <= 0) G.slow = 1; } dt *= G.slow; if (G.stop > 0) { G.stop -= raw; dt *= .08; } G.time += dt; G.shake *= Math.exp(-raw * 7); G.punch = (G.punch || 0) * Math.exp(-raw * 6); G.flash = Math.max(0, (G.flash || 0) - raw * .9);
-  if (G.state === 'play' || G.state === 'over') { stepHero(dt); if (G.state === 'travel') { stepFx(dt); return; } { const k = Math.round(hero.x) * 1000 + Math.round(hero.z); G.nt = (G.nt || 0) - dt; if (k !== G.nk && G.nt <= 0) { G.nk = k; G.nt = .2; World.flood(hero.x, hero.z); } } for (const f of foes) if (!(f.sleep && sleepFoe(f, dt))) stepFoe(f, hero.st === 'cast' && hero.ck === 'bloom' && hero.did < 1 ? dt * .08 : dt); foes = foes.filter(f => !f.gone); if (G.state === 'play') stepRun(dt); stepMisc(dt); stepCam(dt, raw); } stepFx(dt);
+  if (G.state === 'demo') { Demo.step(dt); stepHero(dt); G.nt = (G.nt || 0) - dt; if (G.nt <= 0) { G.nt = .3; World.flood(hero.x, hero.z); } for (const f of foes) stepFoe(f, dt); foes = foes.filter(f => !f.gone); stepMisc(dt); }
+  else if (G.state === 'play' || G.state === 'over') { stepHero(dt); if (G.state === 'travel') { stepFx(dt); return; } { const k = Math.round(hero.x) * 1000 + Math.round(hero.z); G.nt = (G.nt || 0) - dt; if (k !== G.nk && G.nt <= 0) { G.nk = k; G.nt = .2; World.flood(hero.x, hero.z); } } for (const f of foes) if (!(f.sleep && sleepFoe(f, dt))) stepFoe(f, hero.st === 'cast' && hero.ck === 'bloom' && hero.did < 1 ? dt * .08 : dt); foes = foes.filter(f => !f.gone); if (G.state === 'play') stepRun(dt); stepMisc(dt); stepCam(dt, raw); } stepFx(dt);
 }
 function frame(t) {
   requestAnimationFrame(frame); const raw = clamp((t - lastT) / 1000 || .016, 0, .05); fAvg += ((t - lastT) - fAvg) * .05; lastT = t; UI.fit(); UI.pad(raw);

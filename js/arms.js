@@ -4,7 +4,7 @@ const WEAPONS = {
   klinge: { n: 'Blutklinge', s: 'Nah dran, trifft ganze Gruppen', d: 'Breite Hiebe mit viel Wucht.', two: 'Doppelklinge' },
   pistole: { n: 'Wasserpistole', s: 'Dauerfeuer auf Abstand', d: 'Schneller Strahl, der Tank pumpt sich selbst wieder voll.', two: 'Doppelpistole' }
 };
-const WMAX = 6, AKIMBO = 4, wcost = l => [0, 12, 22, 42, 75, 120][l] || 0; // Preis für den Schritt von Stufe l auf l+1
+const WMAX = 6; // alte Speicherstände: Waffenstufen aus dem Garten, zählen nicht mehr
 const ABIL = { // je Platz zwei Attacken; die zweite ersetzt Name und Bild im Blütenbaum
   s1: { w: 'klinge', slot: 's1', sk: 'b1', L: [{ n: 'Nektarsichel', s: 'Fliegende Sichel, heilt dich', ic: 'b1', p: 0 }, { n: 'Blütenbombe', s: 'Wurfbombe, trifft im Umkreis', ic: 'a_bombe', p: 12, d: 'Aktiv: Du wirfst eine Samenkapsel, die beim Aufschlag platzt und Blüten auf alle Getroffenen pflanzt.' }] },
   s2: { w: 'klinge', slot: 's2', sk: 'f4', L: [{ n: 'Dornenranken', s: 'Fesselt und unterbricht alle um dich', ic: 'f4', p: 0 }, { n: 'Wurzelsprung', s: 'Sprung nach vorn mit Druckwelle', ic: 'a_sprung', p: 18, d: 'Aktiv: Du springst nach vorn, landest mit einer Druckwelle und schleuderst alle zurück.' }] },
@@ -17,7 +17,7 @@ const ABIL = { // je Platz zwei Attacken; die zweite ersetzt Name und Bild im Bl
 };
 const kitOf = w => Object.keys(ABIL).filter(k => ABIL[k].w === w);
 const GUNTXT = { k1: { n: 'Hochdruck', s: '+15 % Wasserschaden', d: 'Passiv: +15 % Wasserschaden pro Stufe.' }, k3: { n: 'Pfützensprung', s: 'Ausweichen spritzt Gegner nass', d: 'Ausweichen reicht weiter und trifft jeden, den du passierst.' }, k4: { n: 'Platzregen', s: 'Jeder achte Schuss platzt', d: 'Jeder achte Schuss platzt und trifft alle in der Nähe.' }, k6: { n: 'Wassersegen', s: '+6 % Wasserschaden', d: 'Endlos steigerbar: +6 % Wasserschaden.' }, f1: { s: 'Schüsse pflanzen Blüten. Vier davon platzen', d: 'Passiv: Jeder dritte Treffer pflanzt eine Blüte auf den Gegner. Sind es vier, lässt der nächste sie platzen und reißt ein Stück Leben mit.' }, b4: { n: 'Dreifacher Druck', s: 'Drei Strahlen oder Ballons', d: 'Der Strahl teilt sich in drei, die Wasserbombe fliegt dreifach. Lädt ein Drittel schneller.' } };
-const armKey = () => run ? run.arm : SC && SC.s.gun && !UI.wearing() ? 'pistole' : Meta.worn('arm'), aki = () => run ? run.aki : Meta.wl(armKey()) >= AKIMBO, isGun = () => armKey() === 'pistole', alt = s => run ? run.alt[ABIL[s].slot] : +Meta.worn(s) || 0;
+const armKey = () => run ? run.arm : SC && SC.s.gun && !UI.wearing() ? 'pistole' : Meta.worn('arm'), aki = () => run ? run.aki : false, isGun = () => armKey() === 'pistole', alt = s => run ? run.alt[ABIL[s].slot] : +Meta.worn(s) || 0;
 function sk(id) { const q = { ...SKILLS[id], ic: id }; for (const s in ABIL) if (ABIL[s].sk === id && ABIL[s].w === armKey() && (isGun() || alt(s))) Object.assign(q, ABIL[s].L[alt(s) ? 1 : 0]); if (isGun() && GUNTXT[id] && q.ic === id) Object.assign(q, GUNTXT[id]); return q; }
 
 /* ---------- Wasserpistole nach dem Foto: Lauf = +Z, Griff im Ursprung ---------- */
@@ -57,7 +57,7 @@ function stepGun(dt) {
   else { t = G.aim; if (t && World.clear(h.x, h.z, t.x, t.z)) a = Math.atan2(t.x - h.x, t.z - h.z); }
   if (a === null) { if (h.aimT < -.4) h.tank = Math.min(1, h.tank + dt * .5); return; }
   h.aimT = .4; h.yaw += angDiff(h.yaw, a) * (1 - Math.exp(-dt * 20)); if (h.fireT > 0 || Math.abs(angDiff(h.yaw, a)) > .5) return;
-  const two = aki(), s = two ? h.side = h.side ? 0 : 1 : 0, m = M4.pt(gunMat(s), ...MUZ), r = rnd(-.03, .03); h.fireT = (two ? .098 : .15) / (1 + it('dorn') * .1 + run.wp * .03); h.kick[s] = 1; h.tank -= 1 / (two ? TANK * 1.6 : TANK); h.shotN = (h.shotN || 0) + 1; Sound.play('squirt', rnd(.9, 1.15));
+  const two = aki(), s = two ? h.side = h.side ? 0 : 1 : 0, m = M4.pt(gunMat(s), ...MUZ), r = rnd(-.03, .03); h.fireT = (two ? .118 : .15) / (1 + it('dorn') * .1 + run.wp * .03); h.kick[s] = 1; h.tank -= 1 / (two ? TANK * 1.6 : TANK); h.shotN = (h.shotN || 0) + 1; Sound.play('squirt', rnd(.9, 1.15));
   shots.push({ k: 'wasser', x: m[0], z: m[2], y: m[1], a: a + r, v: 25, t: 0, l: .56, big: lv('k4') && h.shotN % 8 === 0 }); star(m[0] + Math.sin(a) * .1, m[1], m[2] + Math.cos(a) * .1, .42, [.6, .9, 1]); h.vx -= Math.sin(a) * .25; h.vz -= Math.cos(a) * .25; if (h.tank <= 0) { h.reload = 1; h.pump = 0; }
 }
 const WASSER = [[.45, .82, 1], [.75, .95, 1], [.25, .6, .95]];
