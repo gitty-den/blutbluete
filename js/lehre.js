@@ -12,7 +12,7 @@ const tutSpot = d => { let b = null, bd = -99; for (let i = 0; i < 24; i++) { co
 function tutFoes(n, t = 'wander') { for (let i = 0; i < n; i++) { const p = tutSpot(5.5 + i * .5) || { x: hero.x, z: hero.z - 4 }, a = rnd(TAU), x = p.x + Math.cos(a) * i * .5, z = p.z + Math.sin(a) * i * .5, ok = World.wk(x, z) < -.4, f = spawn(t, i & 1, ok ? x : p.x, ok ? z : p.z); f.dmg *= .4; f.tut = 1; } }
 function tutStep(s) {
   const T = run.tut, q = LEHRE[s]; if (!q) return endTut(); Object.assign(T, { s, t: 0, ok: 0, n: 0, to: null, y0: cam.yaw, st: hero.st }); const near = k => World.pois.filter(p => p.k === k).sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z))[0];
-  if (q.k === 'lauf') T.to = tutSpot(8) || tutSpot(5) || tutSpot(3); if (q.k === 'hieb') tutFoes(2); if (q.k === 'salto') tutFoes(1); if (q.k === 'altar') { const p = near('skill'); T.to = p; run.ess = Math.max(run.ess, skillCost()); } if (q.k === 'skill') { T.slot = Object.keys(SLOTID).find(k => rk(k)) || 's1'; tutFoes(4); if (T.slot === 'bloom') hero.gauge = 100; }
+  if (q.k === 'lauf') T.to = tutSpot(8) || tutSpot(5) || tutSpot(3); if (q.k === 'hieb') tutFoes(2); if (q.k === 'salto') tutFoes(1); if (q.k === 'altar') { const p = near('skill'); T.to = p; run.ess = Math.max(run.ess, skillCost()); } if (q.k === 'skill') { T.slot = Object.keys(SLOTID).find(k => rk(k)) || 's1'; tutFoes(4); }
   if (q.k === 'forge') { const p = near('forge'); T.to = p; run.ess = Math.max(run.ess, forgeCost()); } if (q.k === 'ziel') { const g = run.goal; if (g.done) return tutStep(s + 1); g.need = 12; g.n = 0; run.left = 120; run.phase = 'fight'; run.spawnT = .5; Sound.mode('fight'); Sound.play('round'); UI.mission(1); }
   UI.tut(q, T);
 }
