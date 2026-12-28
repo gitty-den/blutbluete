@@ -23,19 +23,20 @@ const SKINS = {
 for (const [i, w] of ['w1', 'w2', 'w3'].entries()) SKINS[w] = { n: ['Stufe 10 bis 19', 'Stufe 20 bis 49', 'Stufe 50 bis 100'][i], L: COSTUME, tier: i + 1 };
 const Meta = (() => {
   // Drei Speicherstände. Zusammenführbar ohne Verluste: verdiente Essenz je Gerät zählt nur hoch, Ausgaben ergeben sich aus dem Besitz. g zählt Löschungen
-  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '' }, blank = (g = 0) => ({ g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
+  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '' }, blank = (g = 0) => ({ v: 2, g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
   const all = [blank(), blank(), blank()], sy = [0, 1, 2].map(() => ({ doc: null, ready: false, busy: false, dirty: false, last: '' })), KEY = i => 'blutbluete-garten' + (i ? '-' + (i + 1) : ''); let no = 0, D = all[0], dev = 'd' + Math.random().toString(36).slice(2, 10), pv = {};
-  const int = (v, m = 1e9) => Number.isFinite(+v) ? clamp(Math.floor(+v), 0, m) : 0, own0 = k => /^alt_([sq][1-4]|u[23])$/.test(k);
+  const int = (v, m = 1e9) => Number.isFinite(+v) ? clamp(Math.floor(+v), 0, m) : 0, own0 = k => /^alt_([sq][1-4]a?|[ux][1-9])$/.test(k);
   function merge(i, o) {
     if (!o || typeof o !== 'object') return; const g = int(o.g); if (g < all[i].g) return; if (g > all[i].g) { all[i] = blank(g); if (i === no) D = all[i]; } const D1 = all[i];
     for (const k in o.e || {}) if (/^d[a-z0-9]{1,12}$/.test(k)) D1.e[k] = Math.max(D1.e[k] || 0, int(o.e[k])); for (const k in o.p || {}) if (/^d[a-z0-9]{1,12}$/.test(k)) D1.p[k] = Math.max(D1.p[k] || 0, int(o.p[k])); for (const k in UPS) { const v = Math.max(D1.u[k] || 0, int((o.u || {})[k], UPS[k].max)); if (v) D1.u[k] = v; } for (const k in WEAPONS) { const v = Math.max(D1.a[k] || 0, int((o.a || {})[k], WMAX - 1)); if (v) D1.a[k] = v; }
-    for (const g1 in SKINS) for (const k in SKINS[g1].L) if ((o.s || {})[skey(g1, k)]) D1.s[skey(g1, k)] = 1; for (const k in o.s || {}) if (own0(k)) D1.s[k] = 1;
+    for (const g1 in SKINS) for (const k in SKINS[g1].L) if ((o.s || {})[skey(g1, k)]) D1.s[skey(g1, k)] = 1; for (const k in o.s || {}) if (own0(k)) D1.s[k] = Math.max(D1.s[k] || 0, int(o.s[k], 2) || 1);
+    if (int(o.v) < 2 && (int((o.b || {}).r) || int((o.w || {}).t, 1e14))) for (const k of ['alt_s4a', 'alt_x1', 'alt_q4a']) D1.s[k] = 2; D1.v = 2; // früher gratis: alte Spielstände behalten sie
     const b = o.b || {}; if (int(b.s) > D1.b.s || int(b.s) === D1.b.s && int(b.t) > D1.b.t) { D1.b.s = int(b.s); D1.b.t = int(b.t); } D1.b.k = Math.max(D1.b.k, int(b.k)); D1.b.r = Math.max(D1.b.r, int(b.r));
     if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
   }
   const skey = (g, k) => SKINS[g].tier ? 'c_' + k : g === 'pistole' ? 'p_' + k : k; // Kirsche und Gold gibt es in mehreren Gruppen
   const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, own = (g, k) => !SKINS[g].L[k].p || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
-  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const g in SKINS) if (!(SKINS[g].tier > 1)) for (const k in SKINS[g].L) if (q.s[skey(g, k)]) n -= SKINS[g].L[k].p; for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own]) n -= ATT[k].p; return Math.max(0, n); }
+  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const g in SKINS) if (!(SKINS[g].tier > 1)) for (const k in SKINS[g].L) if (q.s[skey(g, k)]) n -= SKINS[g].L[k].p; for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own] === 1) n -= ATT[k].p; return Math.max(0, n); }
   const so = o => Object.entries(o || {}).sort((a, b) => a[0] < b[0] ? -1 : 1), str = q => JSON.stringify([q.g || 0, so(q.e), so(q.p), so(q.u), so(q.s), so(q.a), so(q.b), so(q.w)]), used = q => q.g || q.w.t || q.b.r || Object.keys(q.e).length || Object.keys(q.p || {}).length;
   function local(i) { try { localStorage.setItem(KEY(i), JSON.stringify({ ...all[i], dev })); localStorage.setItem('blutbluete-stand', no); } catch (e) { } }
   function save(i = no) { local(i); push(i); }

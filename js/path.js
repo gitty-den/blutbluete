@@ -1,12 +1,12 @@
 /* Ziele je Karte, Wegwahl, Ankunft und die Szenen im Hauptmenü */
 'use strict';
 const GOALS = {
-  horde: { n: 'Töten', ic: 'g_horde', k: 'Kampf', s: g => `Besiege ${g.need} Gegner`, how: 'Viele Gegner, viel Essenz.', win: ['segen', 'ess'] },
-  rush: { n: 'Sammeln', ic: 'g_seed', k: 'Tempo', s: () => 'Drei Samen holen, dann durchs Tor', how: 'Laufen statt kämpfen. Restzeit wird Essenz.', win: ['segen', 'zeit'] },
+  horde: { n: 'Töten', ic: 'g_horde', k: 'Kampf', s: g => `Besiege ${g.need} Gegner`, how: 'Jeder Besiegte füllt das Blutbad. Ist es voll, spring hinein.', win: ['segen', 'ess'] },
+  rush: { n: 'Sammeln', ic: 'g_seed', k: 'Tempo', s: () => 'Drei Samen holen, dann durchs Tor', how: 'Drei Samen lassen die goldene Blume wachsen. Sie bringt dich weiter.', win: ['segen', 'zeit'] },
   jagd: { n: 'Jagen', ic: 'i_krone', k: 'Suche', s: () => 'Finde und besiege drei Gekrönte', how: 'Drei starke Gegner mit Krone.', win: ['segen', 'fund'] },
-  garten: { n: 'Boss', ic: 'i_boss', k: 'Boss', s: () => 'Wecke das Tor und pflanze den Garten', how: 'Tor wecken, im Kreis kämpfen, Boss besiegen.', win: ['segen', 'fund', 'herz'] }
+  garten: { n: 'Boss', ic: 'i_boss', k: 'Boss', s: () => 'Wecke das Tor und pflanze den Garten', how: 'Tor wecken, im Kreis kämpfen, Boss besiegen, auf den Thron setzen.', win: ['segen', 'fund', 'herz'] }
 };
-const goalPay = (k, st) => Math.round({ horde: 45, garten: 70 }[k] * (1 + .55 * (st - 1)) || 0);
+const goalPay = (k, st) => Math.round({ horde: 40 }[k] * (1 + .4 * (st - 1)) || 0);
 function options() { // nächste Etappe: Ernten und Rennen stehen immer zur Wahl, jede vierte ist der Boss
   const T = THEMES.filter(t => t !== World.th).sort(() => Math.random() - .5), st = run.stage + 1; if (st % 4 === 0) return [{ goal: 'garten', th: T[0], boss: 1 }]; return ['horde', 'rush', Math.random() < .5 ? 'jagd' : 'garten'].map((goal, i) => ({ goal, th: T[i] }));
 }
@@ -19,26 +19,26 @@ function farCells(n, avoid) { // weit verteilte, erreichbare Plätze
 }
 function setGoal(k) {
   const g = run.goal = { k, n: 0, need: 0, done: false, t: 0, over: 0, next: 15 }, T = World.tp, st = run.stage; if (k === 'horde') g.need = 24 + st * 8; run.left = limitOf(k);
-  if (k === 'rush') { g.seeds = farCells(3, [[hero.x, hero.z], [T.x, T.z]]).map(([x, z]) => ({ x, z, t: 0, got: false })); let p = [hero.x, hero.z], L = [...g.seeds], w = 0; while (L.length) { let b = null, bd = 1e9; for (const q of L) { const d = navDist(p[0], p[1], q.x, q.z); if (d < bd) { bd = d; b = q; } } w += bd; p = [b.x, b.z]; L.splice(L.indexOf(b), 1); } w += navDist(p[0], p[1], T.x, T.z); run.left = Math.round(clamp(w * 1.12 / 6.3 * 1.25 + 38, 65, 130) / 5) * 5; g.need = 3; run.t = 1.5; }
+  if (k === 'rush') { g.seeds = farCells(3, [[hero.x, hero.z], [T.x, T.z]]).map(([x, z]) => ({ x, z, t: 0, got: false })); let p = [hero.x, hero.z], L = [...g.seeds], w = 0; while (L.length) { let b = null, bd = 1e9; for (const q of L) { const d = navDist(p[0], p[1], q.x, q.z); if (d < bd) { bd = d; b = q; } } w += bd; p = [b.x, b.z]; L.splice(L.indexOf(b), 1); } w += navDist(p[0], p[1], T.x, T.z); run.left = Math.round(clamp(w * 1.12 / 6.3 * 1.25 + 38, 65, 130) / 5) * 5 + (tz('uhr') ? 40 : 0); g.need = 3; run.t = 1.5; }
   if (k === 'jagd') { g.need = 3; const ty = st < 3 ? ['wander', 'sprint', 'wander'] : ['long', 'shade', 'shield']; farCells(3, [[hero.x, hero.z]]).forEach(([x, z], i) => { const f = spawn(ty[i], i & 1, x, z, 'chase', true); f.mark = 1; f.sleep = 1; f.hp = f.max *= 1.5; f.dis = 0; f.bt = 9; }); parts = []; decals = []; }
   World.flood(hero.x, hero.z); UI.mission(1);
 }
 /* Tor öffnet sich nach erfülltem Ziel, der Kampf darf weitergehen */
 function winGoal() {
   const g = run.goal, T = World.tp; if (g.done) return; g.done = true; run.tp = 'open'; plotGarden(); growGarden(T.x, T.z, 1); plantHome(); Sound.play('bloom'); Sound.play('level'); G.flash = .25; shake(.4); punch(.8); beam(T.x, T.z, 1.8, 18, 1.6);
-  if (g.k === 'horde') { const p = goalPay('horde', run.stage); run.ess += p; float(hero.x, 2.3, hero.z, '+' + p, '#ffd9c2', 1); } if (g.k === 'jagd') dropItem(hero.x + Math.sin(cam.yaw) * 2.2, hero.z + Math.cos(cam.yaw) * 2.2); heal(maxHp() * .2, true); run.pickT = .9; UI.mission(1);
+  if (g.lost) { UI.mission(1); return; } // zu spät: Weg frei, aber keine Belohnung
+  if (g.k === 'horde') { const p = goalPay('horde', run.stage); run.ess += p; run.xpb = run.stage + 1; float(hero.x, 2.3, hero.z, '+' + p, '#ffe08a', 2); } if (g.k === 'rush') { heal(maxHp(), true, 1); addShield(.25); } if (g.k === 'jagd') dropItem(hero.x + Math.sin(cam.yaw) * 2.2, hero.z + Math.cos(cam.yaw) * 2.2); run.pickT = 1.1; UI.mission(1);
 }
 function goalKill(f) {
-  const g = run.goal; if (!g || run.swarm || tutHold()) return; g.n++; if (g.k === 'horde' && !g.done && g.n >= g.need) winGoal();
+  const g = run.goal; if (!g || run.swarm && g.k !== 'horde' || tutHold()) return; g.n++; if (g.k === 'horde' && !g.done && g.n >= g.need) winGoal();
   if (g.k === 'jagd' && f.mark) { g.heads = (g.heads || 0) + 1; Sound.play('perfect'); if (g.heads >= 3 && !g.done) winGoal(); }
 }
-function rushPay() { const g = run.goal; if (!g || g.k !== 'rush' || !g.done || g.paid) return; g.paid = 1; if (run.swarm) return; const p = Math.round(run.left * (1 + .5 * run.stage)); run.ess += p; run.note = [`${Math.ceil(run.left)} s übrig`, `+${p} Essenz`]; }
 let guideT = 0;
 function stepGoal(dt) {
   const g = run.goal, h = hero, T = World.tp; if (!g) return; let to = null;
   if (g.k === 'rush') { 
-    let bd = 1e9; for (const s of g.seeds) { if (s.got) { s.t += dt; continue; } const d = Math.hypot(s.x - h.x, s.z - h.z); if (d < 1.9 && h.st !== 'dead' && !run.swarm) { s.got = true; g.n2 = (g.n2 || 0) + 1; Sound.play('learn'); star(s.x, 1.2, s.z, 3, [1, .85, .4]); petals(s.x, 1, s.z, 40, 1.5); beam(s.x, s.z, 1, 10, .8, [1, .85, .5]); swirl(s.x, s.z, 2.5, 30, 5); h.boost = 4; for (const f of foes) if (alive(f)) { const dx = f.x - h.x, dz = f.z - h.z, l = Math.hypot(dx, dz) || 1; if (l < 5) { f.kx += dx / l * 14; f.kz += dz / l * 14; f.st === 'chase' && (f.cd = Math.max(f.cd, 1)); } } if (g.n2 >= 3) winGoal(); continue; } if (d < bd) { bd = d; to = s; } } }
-  if (run.tp === 'open' && !to) to = T; if (g.k === 'garten' && run.tp === 'idle') to = T; if (g.k === 'jagd' && !g.done) { let bd = 1e9; for (const f of foes) if (f.mark && alive(f)) { const d = Math.hypot(f.x - h.x, f.z - h.z); if (d < bd) { bd = d; to = f; } } } if (run.swarm) to = T; if (run.tut && run.tut.to) to = run.tut.to;
+    let bd = 1e9; for (const s of g.seeds) { if (s.got) { s.t += dt; continue; } const d = Math.hypot(s.x - h.x, s.z - h.z); if (d < 1.9 && h.st !== 'dead') { s.got = true; g.n2 = (g.n2 || 0) + 1; Sound.play('learn'); star(s.x, 1.2, s.z, 3, [1, .85, .4]); petals(s.x, 1, s.z, 40, 1.5); beam(s.x, s.z, 1, 10, .8, [1, .85, .5]); swirl(s.x, s.z, 2.5, 30, 5); h.boost = 4; for (const f of foes) if (alive(f)) { const dx = f.x - h.x, dz = f.z - h.z, l = Math.hypot(dx, dz) || 1; if (l < 5) { f.kx += dx / l * 14; f.kz += dz / l * 14; f.st === 'chase' && (f.cd = Math.max(f.cd, 1)); } } if (g.n2 >= 3) winGoal(); continue; } if (d < bd) { bd = d; to = s; } } }
+  if (run.tp === 'open' && !to) to = T; if (g.k === 'garten' && run.tp === 'idle') to = T; if (g.k === 'jagd' && !g.done) { let bd = 1e9; for (const f of foes) if (f.mark && alive(f)) { const d = Math.hypot(f.x - h.x, f.z - h.z); if (d < bd) { bd = d; to = f; } } }  if (run.tut && run.tut.to) to = run.tut.to;
   g.to = to; if (!to ) return; if ((guideT -= dt) > 0) return; guideT = g.k === 'rush' ? .12 : .3; // Blütenspur zum nächsten Ziel, rückwärts vom Ziel zum Helden verfolgt
   let x = to.x, z = to.z; const L = []; for (let i = 0; i < 170; i++) { const d = World.dirTo(x, z); if (!d) break; x = Math.round(x + d[0]); z = Math.round(z + d[1]); L.push([x, z]); if (Math.hypot(x - h.x, z - h.z) < 1.5) break; } const N = L.length; if (N < 3) return; G.gi = ((G.gi || 0) + 1) % 11; for (let k = G.gi + 2; k < 24 && k < N; k += 11) { const q = L[N - 1 - k]; for (let j = 0; j < 2; j++) part({ x: q[0] + rnd(-.25, .25), y: .12, z: q[1] + rnd(-.25, .25), vy: rnd(.3, .9), g: -.1, s: rnd(.07, .11), k: 1, c: g.k === 'rush' ? pick([[1, .85, .4], [1, .95, .75]]) : pick([[1, .4, .5], [1, .7, .7]]), l: 1.2, em: 1, asp: .6, vr: 3 }); }
 }
@@ -50,7 +50,7 @@ function drawGoal(S) {
 function sleepFoe(f, dt) { const d = Math.hypot(hero.x - f.x, hero.z - f.z); if (d < 9 || f.hp < f.max) { f.sleep = 0; Sound.play('roar'); ring(f.x, f.z, 3, .5, [.8, .4, 1, 1], .3); return false; } f.pose.set(Q.stand); f.pose[PO.hd + 2] = .2 + Math.sin(G.time * .9 + f.ph) * .2; f.yaw += dt * .25; f.rig.solve(f.pose, f.x, 0, f.z, f.yaw, f.sc); return true; }
 
 /* ---------- Ankunft: Held fällt vom Himmel ---------- */
-function arrive() { hero.st = 'land'; hero.t = 0; hero.did = 0; hero.y = 11; hero.inv = 2; run.intro = 1.5; cam.pitch = .36; trail = []; trailL = []; }
+function arrive() { hero.st = 'land'; hero.t = 0; hero.did = 0; hero.y = 11; hero.inv = 2; run.intro = 1.5; cam.pitch = .6; trail = []; trailL = []; }
 function stepLand(h, dt) { const u = clamp(h.t / .52, 0, 1); h.y = 11 * (1 - u * u); h.vx = h.vz = 0; if (u < 1) part({ x: h.x + rnd(-.3, .3), y: h.y + rnd(.5, 2), z: h.z + rnd(-.3, .3), vy: 3, g: 0, s: .08, k: 1, c: pick(PE), l: .6, em: 1, asp: .6, vr: 6 });
   if (u >= 1 && !h.did) { h.did = 1; h.sq = 1; Sound.play('slam'); shake(.9); punch(1.2); G.flash = .18; ring(h.x, h.z, 8, .7, [1, .35, .45, 1], .22); crack(h.x, h.z, 6, 3); lily(h.x, h.z, 5, .9); petals(h.x, .3, h.z, 60, 2); swirl(h.x, h.z, 3, 40, 5); } if (h.t > 1.05) { h.st = 'move'; h.y = 0; } }
 
