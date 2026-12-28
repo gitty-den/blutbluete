@@ -452,7 +452,7 @@ class Renderer {
     const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };
     const LP4 = new Float32Array(32), LC = new Float32Array(24); this.lights.slice(0, 8).forEach((l, i) => { LP4.set([l.x, l.y, l.z, l.r], i * 4); LC.set(l.c, i * 3); });
     const common = (u, st) => {
-      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, S.cam); gl.uniform3fv(u.uMoon, md); gl.uniform1f(u.uTime, S.time); gl.uniform1f(u.uRed, this.red); gl.uniform1f(u.uStatic, st); gl.uniform1f(u.uCalm, G.set.gfx ? 1 : 0); gl.uniform3f(u.uFocus, f[0], f[1] + 1, f[2]);
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, S.cam); gl.uniform3fv(u.uMoon, md); gl.uniform1f(u.uTime, S.time); gl.uniform1f(u.uRed, this.red); gl.uniform1f(u.uStatic, st); gl.uniform1f(u.uCalm, 1); gl.uniform3f(u.uFocus, f[0], f[1] + 1, f[2]);
       gl.uniformMatrix4fv(u.uLVP, false, LVP); gl.uniform4fv(u.uPL, LP4); gl.uniform3fv(u.uPC, LC); gl.uniform1f(u.uGhost, 0); gl.uniform1f(u.uGrow, 0); gl.uniform4fv(u.uAsh, Z4); { const t = this.th; gl.uniform3fv(u.uAL, t.aL); gl.uniform3fv(u.uAH, t.aH); gl.uniform3fv(u.uSun, t.sun); gl.uniform3fv(u.uFog, t.fog); gl.uniform1f(u.uLava, t.lava ? 1 : 0); gl.uniform1f(u.uWater, t.water ? 1 : 0); } gl.uniform4fv(u.uTint, Z4); gl.uniform1f(u.uHero, 0); gl.uniform1f(u.uFaceI, -1);
       ['uSh', 'uAtlas', 'uTrunk', 'uFloorL', 'uFloorD', 'uStone'].forEach((n, i) => gl.uniform1i(u[n], i));
     };
@@ -477,7 +477,7 @@ class Renderer {
     const pass = (dst, a, x, y, first) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); bind(0, a); gl.uniform2f(u.uD, x, y); gl.uniform1f(u.uFirst, first); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     bind(1, this.nT); pass(this.bl[0], this.cT, 1 / this.w, 1 / this.h, 1); bind(1, null); pass(this.bl[1], this.bl[0].t, 1 / this.bw, 0, 0); pass(this.bl[0], this.bl[1].t, 0, 1 / this.bh, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); u = P.post.u; gl.useProgram(P.post.p); bind(0, this.cT); bind(1, this.nT); bind(2, this.zT); bind(3, this.bl[0].t);
-    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uZ, 2); gl.uniform1i(u.uB, 3); gl.uniform2f(u.uS, this.w, this.h); gl.uniform1f(u.uHurt, S.hurt || 0); gl.uniform1f(u.uFlash, S.flash || 0); gl.uniform1f(u.uGray, S.gray || 0); gl.uniform1f(u.uCalm, G.set.gfx ? 1 : 0);
+    gl.uniform1i(u.uA, 0); gl.uniform1i(u.uN, 1); gl.uniform1i(u.uZ, 2); gl.uniform1i(u.uB, 3); gl.uniform2f(u.uS, this.w, this.h); gl.uniform1f(u.uHurt, S.hurt || 0); gl.uniform1f(u.uFlash, S.flash || 0); gl.uniform1f(u.uGray, S.gray || 0); gl.uniform1f(u.uCalm, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     bind(2, null); bind(0, null); gl.bindVertexArray(null);
   }

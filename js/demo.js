@@ -26,7 +26,7 @@ const Demo = (() => {
   }
   function look(S, asp) { // Blick schräg von hinten, der Held steht im freien Teil rechts
     const far = (SHOW[id] || [FAN])[0] === WIDE || /^(u1|u2|s2b|s3b|q2a)$/.test(id), a = yaw + .38, d = far ? 10.5 : 8.6, y = gy(O[0], O[1]), sx = Math.sin(a), cz = Math.cos(a), mx = O[0] + Math.sin(yaw) * (far ? 4 : 2.4), mz = O[1] + Math.cos(yaw) * (far ? 4 : 2.4), side = clamp(asp, 1.2, 2.2) * (far ? 2 : 1.6), q = G.shake * .12;
-    S.fov = .84; S.cam = [mx - sx * d + cz * side + rnd(-q, q), y + 4.3 + rnd(-q, q), mz - cz * d - sx * side]; S.cam[1] = Math.max(S.cam[1], gy(S.cam[0], S.cam[2]) + .6); S.target = [mx + cz * side, y + .9, mz - sx * side]; S.focus = [hero.x, gy(hero.x, hero.z), hero.z]; S.shR = 14;
+    S.fov = .84; S.cam = [mx - sx * d + cz * side + rnd(-q, q), y + 4.3 + rnd(-q, q), mz - cz * d - sx * side]; S.cam[1] = Math.max(S.cam[1], gy(S.cam[0], S.cam[2]) + .6); S.target = [mx + cz * side, y + .25, mz - sx * side]; S.focus = [hero.x, gy(hero.x, hero.z), hero.z]; S.shR = 14;
   }
   return { start, stop, step, look, get id() { return run && run.demo ? id : null; } };
 })();
