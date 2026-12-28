@@ -19,7 +19,7 @@ function giveSegen(k) { run.sg[k] = 1; run.got = (run.got || 0) + 1; if (k === '
 const LVMAX = 100, needXp = () => Math.round(30 + run.lvl * 9 + run.lvl ** 2 * .35), tierOf = l => l >= 50 ? 3 : l >= 20 ? 2 : l >= 10 ? 1 : 0;
 function gainXp(n) { if (run.demo || run.swarm || run.lvl >= LVMAX) return; run.xp += n * .45 * (run.xpb >= run.stage ? 1.5 : 1); while (run.xp >= needXp() && run.lvl < LVMAX) { run.xp -= needXp(); const t0 = tierOf(run.lvl); run.lvl++; qe('lvl', run.lvl, 1); magUp(run.lvl); hero.hp = Math.min(maxHp(), hero.hp + 3 + maxHp() * .04); Sound.play('level'); ring(hero.x, hero.z, 2.6, .5, [.85, .92, .3, 1], .3); beam(hero.x, hero.z, .6, 5, .5, [.85, .92, .3]); if (tierOf(run.lvl) !== t0) dressUp(); } }
 function dressUp() { const k = wearKey(); run.wt = 0; Sound.play('spin'); Sound.play('bloom'); G.slow = .3; G.slowT = .7; punch(1.4); G.flash = .3; swirl(hero.x, hero.z, 2.2, 70, 7); beam(hero.x, hero.z, 1.6, 14, 1.1, [1, .85, .5]); star(hero.x, 1.2, hero.z, 4, [1, .9, .6]); lily(hero.x, hero.z, 5, 1); if (k) UI.banner(COSTUME[k].n, `Stufe ${run.lvl}`, 'c_' + k); }
-const limitOf = k => ({ horde: 150, jagd: 150, garten: 190 }[k]) + (tz('uhr') ? 40 : 0);
+const limitOf = k => ({ horde: 120, jagd: 140, garten: 150 }[k]) + (tz('uhr') ? 40 : 0);
 /* Zeit abgelaufen: endloser Schwarm ohne Beute, das Tor öffnet sich */
 function startSwarm() {
   run.swarm = 1; run.swt = 0; run.left = 0; const g = run.goal; if (!g.done) { g.lost = true; if (g.k !== 'horde' && g.k !== 'rush') { g.done = true; run.tp = 'open'; run.called = true; plantHome(); } } // Bad und Blume müssen erst noch voll werden

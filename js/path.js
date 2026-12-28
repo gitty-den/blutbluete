@@ -29,7 +29,9 @@ function winGoal() {
   if (g.lost) { UI.mission(1); return; } // zu spät: Weg frei, aber keine Belohnung
   goalDone(); if (g.k === 'horde') { const p = goalPay('horde', run.stage); run.ess += p; run.xpb = run.stage + 1; float(hero.x, 2.3, hero.z, '+' + p, '#ffe08a', 2); } if (g.k === 'rush') { heal(maxHp(), true, 1); addShield(.25); } if (g.k === 'jagd') freeBloom(); UI.mission(1);
 }
-function goalDone() { run.goal.done = true; if (!run.hurtN) qe('nohit'); if (run.left > 60) qe('fast'); }
+function goalDone() { run.goal.done = true; if (!run.hurtN) qe('nohit'); if (run.left > 60) qe('fast');
+  const c = 45 + (tz('uhr') ? 15 : 0), q = run.left - c; if (q > 3 && !tutHold()) { run.left = c; const e = Math.ceil(q / 4); run.ess += e; float(hero.x, 2.8, hero.z, 'Tempo +' + e, '#ffe08a', 2); } // Ziel geschafft: noch kurz einkaufen, gesparte Zeit wird Essenz
+}
 function goalKill(f) {
   const g = run.goal; if (!g || run.swarm && g.k !== 'horde' || tutHold()) return; g.n++; if (g.k === 'horde' && !g.done && g.n >= g.need) winGoal();
   if (g.k === 'jagd' && f.mark) { g.heads = (g.heads || 0) + 1; Sound.play('perfect'); if (g.heads >= 3 && !g.done) winGoal(); }
