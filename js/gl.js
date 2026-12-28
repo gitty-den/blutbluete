@@ -118,7 +118,7 @@ void main(){
  if(uGhost>0.&&by<uGhost)discard; bool ho=uTint.a>1.5; if(ho&&(by<.22||fract(vW.y*7.-uTime*.7)<.24))discard;
  if(uStatic>.5&&abs(vM-3.)>.5){ // Sichtlinie Kamera -> Held freihalten
   vec3 d=uFocus-uCam;float t=clamp(dot(vW-uCam,d)/dot(d,d),0.,.86);float r=length(vW-uCam-d*t);
-  float hi=smoothstep(2.3,3.6,vW.y-uFocus.y)*step(3.6,uCam.y-uFocus.y),R=mix(1.7,2.6+7.5*(1.-t),hi);if(t<.86&&r<R&&by>r-R+1.)discard;
+  float hi=smoothstep(.9,2.4,vW.y-uFocus.y)*step(3.6,uCam.y-uFocus.y),R=mix(1.7,2.6+7.5*(1.-t),hi);if(t<.86&&r<R&&by>r-R+1.)discard;
   if(dist<4.2&&by>(dist-2.2)*.5)discard;
  }
  if(uGrow>0.&&vR.z>uGrow)discard;

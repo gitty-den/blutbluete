@@ -9,7 +9,7 @@ function bagAdd(k) { const B = run.bag; let i = B.findIndex(q => q && q.k === k 
 function bagStep(d) { if (!run || !run.bag) return; const B = run.bag; for (let i = 1; i <= 3; i++) { const j = (run.bsel + d * i + 9) % 3; if (B[j]) { if (j !== run.bsel) Sound.play('tick'); run.bsel = j; return; } } }
 function useItem(i) {
   const h = hero, q = run && run.bag && run.bag[i]; if (G.state !== 'play' || ['dead', 'home', 'exit', 'land'].includes(h.st) || (run.bagT || 0) > G.time) return; if (!q) { UI.deny('bag'); return; }
-  if (q.k === 'heal' && h.hp >= maxHp()) { UI.deny('bag'); UI.toast('Du hast volles Leben'); return; } run.bagT = G.time + .35; if (--q.n <= 0) { run.bag[i] = null; if (run.bsel === i) bagStep(1); }
+  if (q.k === 'heal' && h.hp >= maxHp()) { UI.deny('bag'); UI.toast('Du hast volles Leben'); return; } run.bagT = G.time + .35; qe('item'); if (--q.n <= 0) { run.bag[i] = null; if (run.bsel === i) bagStep(1); }
   const c = DROPC[q.k]; Sound.play('pick'); ring(h.x, h.z, 2.6, .45, [...c, 1], .3); beam(h.x, h.z, .7, 7, .6, c); petals(h.x, 1, h.z, 18, 1); punch(.4);
   if (q.k === 'heal') heal(maxHp() * .5, true, 1); if (q.k === 'dmg') { h.buff.dmg = 10; Sound.play('blade'); } if (q.k === 'one') { h.kiss = 5; Sound.play('moon'); } if (q.k === 'schild') addShield(.2);
   if (q.k === 'nuke') { Sound.play('slam'); Sound.play('bloom'); shake(.8); punch(1.3); G.flash = .25; lily(h.x, h.z, 8, 1); crack(h.x, h.z, 7, 1.6); petals(h.x, 1, h.z, 60, 2.2); for (const f of foes) if (alive(f)) { const dx = f.x - h.x, dz = f.z - h.z, l = Math.hypot(dx, dz) || 1; if (l < 8) hurtFoe(f, 80 * dmgMul(), { dx: dx / l, dz: dz / l, kb: 15, brk: 1, echo: 1, chain: 1 }); } }

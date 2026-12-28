@@ -65,7 +65,7 @@ function holoModels() {
 }
 function holo(S, k, x, z, y, c, sc = 1) {
   const n = clamp((7 - Math.hypot(x - hero.x, z - hero.z)) / 4, 0, 1), t = G.time, b = Math.sin(t * 1.8 + x) * .09; let m, mesh = HOLO[k], a = t * (1 + n * .7) + x; const s = sc * (1 + n * .18);
-  if (k === 'forge') { const gun = isGun(); mesh = gun ? Models.gun : Models.sword; m = gun ? M4.mul(M4.trs(x, y + b, z, 0, a, 0, 2.5 * s), M4.trs(0, -.08, -.18, 0, 0, 0, 1)) : M4.mul(M4.trs(x, y + b + .1, z, 0, a, 0, 1.25 * s), M4.trs(0, -.35, 0, -Math.PI / 2 - .35, 0, 0, 1)); } else m = M4.trs(x, y + b, z, 0, a, 0, s);
+  if (k === 'forge') { const gun = isGun(); mesh = armMesh(armKey()); m = gun ? M4.mul(M4.trs(x, y + b, z, 0, a, 0, 2.5 * s), M4.trs(0, -.08, -.18, 0, 0, 0, 1)) : M4.mul(M4.trs(x, y + b + .1, z, 0, a, 0, 1.25 * s), M4.trs(0, -.35, 0, -Math.PI / 2 - .35, 0, 0, 1)); } else m = M4.trs(x, y + b, z, 0, a, 0, s);
   S.models.push({ mesh, m, holo: 1, tint: [...c, 2] }); const Y = k === 'forge' || k === 'home' ? y - .95 * s : .62; S.fx.push({ mode: 1, m: M4.trs(x, Y, z, Math.PI / 2, 0, 0, .62 + Math.sin(t * 3) * .05), c: [...c, .9], p: [.12, 0, 0, 0] }, { mode: 3, m: billboard(S, x, y + b, z, 1.1 * s), c: [...c, .13 + n * .08] });
 }
 function drawHolo(S) { for (const q of World.pois) if (q.st === 'ready' && q.k !== 'chest') holo(S, q.k, q.x, q.z, { trial: 1.75, skill: 1.75, forge: 2.75, bowl: 1.7 }[q.k], HOLOC[q.k], q.k === 'forge' ? 1 : 1.35); if (run.home && run.home.t > .2) holo(S, 'home', run.home.x, run.home.z, 2.3, [1, .8, .35]); }

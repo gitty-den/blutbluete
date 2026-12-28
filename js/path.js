@@ -3,8 +3,8 @@
 const GOALS = {
   horde: { n: 'Töten', ic: 'g_horde', k: 'Kampf', s: g => `Besiege ${g.need} Gegner`, how: 'Jeder Besiegte füllt das Blutbad. Ist es voll, spring hinein.', win: ['segen', 'ess'] },
   rush: { n: 'Sammeln', ic: 'g_seed', k: 'Tempo', s: () => 'Drei Samen holen, dann durchs Tor', how: 'Drei Samen lassen die goldene Blume wachsen. Sie bringt dich weiter.', win: ['segen', 'zeit'] },
-  jagd: { n: 'Jagen', ic: 'i_krone', k: 'Suche', s: () => 'Finde und besiege drei Gekrönte', how: 'Drei starke Gegner mit Krone.', win: ['segen', 'fund'] },
-  garten: { n: 'Boss', ic: 'i_boss', k: 'Boss', s: () => 'Wecke das Tor und pflanze den Garten', how: 'Tor wecken, im Kreis kämpfen, Boss besiegen, auf den Thron setzen.', win: ['segen', 'fund', 'herz'] }
+  jagd: { n: 'Jagen', ic: 'i_krone', k: 'Suche', s: () => 'Finde und besiege drei Gekrönte', how: 'Drei Gekrönte besiegen. Ihre Kronen wecken einen Schädel, der dich weiterbringt.', win: ['segen', 'fund'] },
+  garten: { n: 'Boss', ic: 'i_boss', k: 'Boss', s: () => 'Wecke den Thron und besiege den Boss', how: 'Thron wecken, im Kreis kämpfen, Boss besiegen, hinsetzen.', win: ['segen', 'fund', 'herz'] }
 };
 const goalPay = (k, st) => Math.round({ horde: 40 }[k] * (1 + .4 * (st - 1)) || 0);
 function options() { // nächste Etappe: Ernten und Rennen stehen immer zur Wahl, jede vierte ist der Boss
@@ -27,8 +27,9 @@ function setGoal(k) {
 function winGoal() {
   const g = run.goal, T = World.tp; if (g.done) return; g.done = true; run.tp = 'open'; plotGarden(); growGarden(T.x, T.z, 1); plantHome(); Sound.play('bloom'); Sound.play('level'); G.flash = .25; shake(.4); punch(.8); beam(T.x, T.z, 1.8, 18, 1.6);
   if (g.lost) { UI.mission(1); return; } // zu spät: Weg frei, aber keine Belohnung
-  if (g.k === 'horde') { const p = goalPay('horde', run.stage); run.ess += p; run.xpb = run.stage + 1; float(hero.x, 2.3, hero.z, '+' + p, '#ffe08a', 2); } if (g.k === 'rush') { heal(maxHp(), true, 1); addShield(.25); } if (g.k === 'jagd') dropItem(hero.x + Math.sin(cam.yaw) * 2.2, hero.z + Math.cos(cam.yaw) * 2.2); run.pickT = 1.1; UI.mission(1);
+  goalDone(); if (g.k === 'horde') { const p = goalPay('horde', run.stage); run.ess += p; run.xpb = run.stage + 1; float(hero.x, 2.3, hero.z, '+' + p, '#ffe08a', 2); } if (g.k === 'rush') { heal(maxHp(), true, 1); addShield(.25); } if (g.k === 'jagd') freeBloom(); UI.mission(1);
 }
+function goalDone() { run.goal.done = true; if (!run.hurtN) qe('nohit'); if (run.left > 60) qe('fast'); }
 function goalKill(f) {
   const g = run.goal; if (!g || run.swarm && g.k !== 'horde' || tutHold()) return; g.n++; if (g.k === 'horde' && !g.done && g.n >= g.need) winGoal();
   if (g.k === 'jagd' && f.mark) { g.heads = (g.heads || 0) + 1; Sound.play('perfect'); if (g.heads >= 3 && !g.done) winGoal(); }
@@ -96,9 +97,9 @@ function drawMenu(S, asp) {
     f.pose.set(Q.stand); f.pose[PO.hd + 2] = .2 + Math.sin(t * .9 + f.ph) * .25; f.pose[PO.c + 2] = Math.sin(t * .7 + f.ph) * .07; f.rig.solve(f.pose, f.x, 0, f.z, Math.atan2(X - f.x, Z - f.z), f.sc); }
   if (s.seat && wr < .98) S.models.push({ mesh: Models.seat, y: Y, m: M4.trs(X - Math.sin(yaw) * .12, 0, Z - Math.cos(yaw) * .12, 0, yaw, 0, 1 - wr * .98) });
   if (s.bed) for (let i = 0; i < 46; i++) { const a = i * 2.4, r = .75 + (i / 46) * 2.6, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; S.models.push({ mesh: i % 3 ? Models.mark : Models.d_bloom, y: gy(x, z), m: M4.trs(x, .16 + (i % 4) * .04, z, Math.sin(i) * .3, a, Math.cos(i * 1.7) * .3 + Math.sin(t + i) * .04, (i % 3 ? 2.1 : .8) + (i % 5) * .1) }); }
-  if (s.stuck && wr < .5 && !la) { const gun = armKey() === 'pistole', x = X + Math.cos(aw) * -.95, z = Z + Math.sin(aw) * .95; S.models.push({ mesh: gun ? Models.gun : Models.sword, y: gy(x, z), m: gun ? M4.trs(x, .16, z, 0, yaw + 1.2, 1.45, GUNS) : M4.trs(x, 1.15, z, Math.PI / 2 + .12, yaw + .4, 0, SWS) }); SC.hide = 1; } else SC.hide = 0;
+  if (s.stuck && wr < .5 && !la) { const gun = armKey() === 'pistole', x = X + Math.cos(aw) * -.95, z = Z + Math.sin(aw) * .95; S.models.push({ mesh: armMesh(armKey()), y: gy(x, z), m: gun ? M4.trs(x, .16, z, 0, yaw + 1.2, 1.45, GUNS) : M4.trs(x, 1.15, z, Math.PI / 2 + .12, yaw + .4, 0, SWS) }); SC.hide = 1; } else SC.hide = 0;
   if (s.gun && wr < .5 && !la) { SC.hide = 1; const q = H.rig.w[8], f = SC.foe || { x: X - Math.cos(aw) * 3, z: Z + Math.sin(aw) * 3 }; SC.kick = (SC.kick || 0) * Math.exp(-dt * 9); S.models.push({ mesh: Models.gun, y: Y, m: M4.trs(q[12], q[13], q[14], -SC.kick * .5, Math.atan2(f.x - q[12], f.z - q[14]), 0, GUNS) }); }
   { const k = UI.viewWear(); if (k !== SC.wk) { SC.wk = k; SC.wt = t; } if (k) drawWear(S, H, Y, k, clamp((t - SC.wt) / .4, 0, 1)); }
-  if (arm) { SC.hide = 1; const gun = arm === 'pistole', two = false, a = t * .8; for (const q of two ? [-1, 1] : [0]) { const x = X - Math.cos(aw) * q * (gun ? .42 : .34), z = Z + Math.sin(aw) * q * (gun ? .42 : .34), bs = Math.sin(t * 1.6 + q) * .05; S.models.push({ mesh: gun ? Models.gun : Models.sword, y: Y, m: gun ? M4.mul(M4.trs(x, 1.05 + bs + q * .22, z, 0, a + 1.2, 0), M4.trs(0, -.2, -.35, 0, 0, 0, two ? 2.1 : 2.6)) : M4.mul(M4.trs(x, 1.12 + bs, z, 0, a + q * .4, .3 + q * -.12), M4.trs(0, -.72, 0, -Math.PI / 2, 0, 0, 1.3)) }); } S.fx.push({ mode: 3, m: billboard(S, X + Math.sin(aw) * 1.4, Y * 0 + 1.1, Z + Math.cos(aw) * 1.4, 2), c: [.9, .3, .4, .45] }, { mode: 1, m: M4.trs(X, .05, Z, Math.PI / 2, 0, 0, 1.3), c: [1, .4, .5, .9], p: [.1, 0, 0, 0] }); }
+  if (arm) { SC.hide = 1; const gun = arm === 'pistole', two = false, a = t * .8; for (const q of two ? [-1, 1] : [0]) { const x = X - Math.cos(aw) * q * (gun ? .42 : .34), z = Z + Math.sin(aw) * q * (gun ? .42 : .34), bs = Math.sin(t * 1.6 + q) * .05; S.models.push({ mesh: armMesh(arm), y: Y, m: gun ? M4.mul(M4.trs(x, 1.05 + bs + q * .22, z, 0, a + 1.2, 0), M4.trs(0, -.2, -.35, 0, 0, 0, two ? 2.1 : 2.6)) : M4.mul(M4.trs(x, 1.12 + bs, z, 0, a + q * .4, .3 + q * -.12), M4.trs(0, -.72, 0, -Math.PI / 2, 0, 0, 1.3)) }); } S.fx.push({ mode: 3, m: billboard(S, X + Math.sin(aw) * 1.4, Y * 0 + 1.1, Z + Math.cos(aw) * 1.4, 2), c: [.9, .3, .4, .45] }, { mode: 1, m: M4.trs(X, .05, Z, Math.PI / 2, 0, 0, 1.3), c: [1, .4, .5, .9], p: [.1, 0, 0, 0] }); }
 }
 function launch() { if (G.state !== 'menu') return; Meta.preview(); G.state = 'launch'; G.lt = 0; Sound.play('ok'); Sound.play('spin'); UI.show(null); }

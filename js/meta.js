@@ -14,29 +14,31 @@ const ROOTS = [
   ['wurzel', 0, 65, 32], ['wurzel', 1, 61, 46], ['wurzel', 2, 60, 61], ['schritt', 0, 74, 43, 'wurzel0'], ['schritt', 1, 72, 57], ['schritt', 2, 70, 73],
   ['beutel', 0, 82, 31], ['beutel', 1, 89, 43], ['beutel', 2, 84, 56], ['erbe', 0, 91, 69, 'beutel2'], ['erbe', 1, 83, 83]
 ].map(([k, i, x, y, r]) => ({ id: k + i, k, i, x, y, req: r || (i ? k + (i - 1) : null) }));
-const SKINS = {
-  hose: { n: 'Hose', L: { avocado: { n: 'Avocado', p: 0, c: ['#d3ea34', '#3f8a2a', '#8c4725'] }, kirsche: { n: 'Kirsche', p: 25, c: ['#f6bccb', '#c5203c', '#4c7a3a'] }, melone: { n: 'Melone', p: 40, c: ['#a9e0c4', '#e5455c', '#2f7a44'] }, zitrone: { n: 'Zitrone', p: 60, c: ['#5fb4d8', '#f8dc3e', '#5a9a34'] }, schaedel: { n: 'Schädel', p: 120, c: ['#1d1a28', '#e9e0d2', '#c5203c'] } } },
-  klinge: { n: 'Klinge', L: { rubin: { n: 'Bordeaux', p: 0, c: [0x5f0a1b, 0x741226, 0x6d0d20, 0x74101f], t: [.78, .05, .16] }, schnee: { n: 'Schnee', p: 50, c: [0xc9d2e2, 0xe8edf6, 0xf3c04a, 0x8a96ac], t: [.62, .72, .92] }, nacht: { n: 'Nacht', p: 80, c: [0x3f1c86, 0x5a2cb4, 0xb07cff, 0x2c1460], t: [.45, .2, .95] }, gift: { n: 'Gift', p: 110, c: [0x3f7a16, 0x62a81e, 0xd3ea34, 0x2a5212], t: [.42, .75, .1] }, gold: { n: 'Gold', p: 200, c: [0xa86a12, 0xd8951e, 0xffe08a, 0x7a4a10], t: [.95, .6, .12] } } },
-  pistole: { n: 'Gehäuse', L: { kakao: { n: 'Kakao', p: 0, c: [0x5a3c2c, 0xdcc48e, 0x16161e, 0xe8392e, 0x6fd0ff] }, minze: { n: 'Minze', p: 30, c: [0x5fb89a, 0xf2f0dc, 0x1f3a3a, 0xff8a5a, 0x9ff0ff] }, kirsche: { n: 'Kirsche', p: 50, c: [0xc22c48, 0xf8c4cf, 0x3a0c1a, 0xffe08a, 0xffb0c0] }, nacht: { n: 'Neon', p: 90, c: [0x2c2a5c, 0xb07cff, 0x14121d, 0x4af0e0, 0x4af0e0] }, gold: { n: 'Gold', p: 200, c: [0xd8951e, 0xfff0b8, 0x4a2a0c, 0xc5203c, 0x9fe8ff] } } },
-  haar: { n: 'Haare', L: { blond: { n: 'Blond', p: 0, c: null, h: '#dcb04c' }, schwarz: { n: 'Schwarz', p: 20, c: 0x2c2a3c, h: '#2c2a3c' }, rot: { n: 'Rot', p: 35, c: 0xc04a1c, h: '#c04a1c' }, silber: { n: 'Silber', p: 70, c: 0xc6ccda, h: '#c6ccda' }, rosa: { n: 'Rosa', p: 100, c: 0xe8689c, h: '#e8689c' } } }
+const SKINS = { // Aussehen kommt nur über Nebenquests, p bleibt 0
+  hose: { n: 'Hose', L: { avocado: { n: 'Avocado', p: 0, c: ['#d3ea34', '#3f8a2a', '#8c4725'] }, kirsche: { n: 'Kirsche', p: 0, c: ['#f6bccb', '#c5203c', '#4c7a3a'] }, melone: { n: 'Melone', p: 0, c: ['#a9e0c4', '#e5455c', '#2f7a44'] }, zitrone: { n: 'Zitrone', p: 0, c: ['#5fb4d8', '#f8dc3e', '#5a9a34'] }, schaedel: { n: 'Schädel', p: 0, c: ['#1d1a28', '#e9e0d2', '#c5203c'] } } },
+  klinge: { n: 'Schnitter-Waffe', L: { rubin: { n: 'Blutklinge', p: 0 }, axt: { n: 'Aderaxt', p: 0 }, sense: { n: 'Dornensense', p: 0 }, hammer: { n: 'Knospenhammer', p: 0 }, katana: { n: 'Blütenkatana', p: 0 } } },
+  pistole: { n: 'Schützen-Waffe', L: { kakao: { n: 'Wasserpistole', p: 0 }, kanne: { n: 'Gießkanne', p: 0 }, spritze: { n: 'Riesenspritze', p: 0 }, flasche: { n: 'Sektflasche', p: 0 } } },
+  magier: { n: 'Magier-Waffe', L: { dorn: { n: 'Dornenstab', p: 0 }, buch: { n: 'Blutbuch', p: 0 }, laterne: { n: 'Seelenlaterne', p: 0 } } },
+  haar: { n: 'Frisur', L: { blond: { n: 'Vokuhila', p: 0 }, iro: { n: 'Irokese', p: 0 }, zopf: { n: 'Zopf', p: 0 }, dutt: { n: 'Dutt', p: 0 }, afro: { n: 'Lockenkopf', p: 0 } } }
 };
+for (const k in COSTUME) COSTUME[k].p = 0;
 for (const [i, w] of ['w1', 'w2', 'w3'].entries()) SKINS[w] = { n: ['Stufe 10 bis 19', 'Stufe 20 bis 49', 'Stufe 50 bis 100'][i], L: COSTUME, tier: i + 1 };
 const Meta = (() => {
   // Drei Speicherstände. Zusammenführbar ohne Verluste: verdiente Essenz je Gerät zählt nur hoch, Ausgaben ergeben sich aus dem Besitz. g zählt Löschungen
-  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '' }, blank = (g = 0) => ({ v: 2, g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
+  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '', magierK: '', q: 'klinge:axt' }, blank = (g = 0) => ({ v: 2, g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', magier: 'dorn', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
   const all = [blank(), blank(), blank()], sy = [0, 1, 2].map(() => ({ doc: null, ready: false, busy: false, dirty: false, last: '' })), KEY = i => 'blutbluete-garten' + (i ? '-' + (i + 1) : ''); let no = 0, D = all[0], dev = 'd' + Math.random().toString(36).slice(2, 10), pv = {};
-  const int = (v, m = 1e9) => Number.isFinite(+v) ? clamp(Math.floor(+v), 0, m) : 0, own0 = k => /^alt_([sq][1-4]a?|[ux][1-9])$/.test(k);
+  const int = (v, m = 1e9) => Number.isFinite(+v) ? clamp(Math.floor(+v), 0, m) : 0, own0 = k => /^alt_([sq][1-4]a?|[uxm][1-9])$/.test(k);
   function merge(i, o) {
     if (!o || typeof o !== 'object') return; const g = int(o.g); if (g < all[i].g) return; if (g > all[i].g) { all[i] = blank(g); if (i === no) D = all[i]; } const D1 = all[i];
     for (const k in o.e || {}) if (/^d[a-z0-9]{1,12}$/.test(k)) D1.e[k] = Math.max(D1.e[k] || 0, int(o.e[k])); for (const k in o.p || {}) if (/^d[a-z0-9]{1,12}$/.test(k)) D1.p[k] = Math.max(D1.p[k] || 0, int(o.p[k])); for (const k in UPS) { const v = Math.max(D1.u[k] || 0, int((o.u || {})[k], UPS[k].max)); if (v) D1.u[k] = v; } for (const k in WEAPONS) { const v = Math.max(D1.a[k] || 0, int((o.a || {})[k], WMAX - 1)); if (v) D1.a[k] = v; }
     for (const g1 in SKINS) for (const k in SKINS[g1].L) if ((o.s || {})[skey(g1, k)]) D1.s[skey(g1, k)] = 1; for (const k in o.s || {}) if (own0(k)) D1.s[k] = Math.max(D1.s[k] || 0, int(o.s[k], 2) || 1);
     if (int(o.v) < 2 && (int((o.b || {}).r) || int((o.w || {}).t, 1e14))) for (const k of ['alt_s4a', 'alt_x1', 'alt_q4a']) D1.s[k] = 2; D1.v = 2; // früher gratis: alte Spielstände behalten sie
     const b = o.b || {}; if (int(b.s) > D1.b.s || int(b.s) === D1.b.s && int(b.t) > D1.b.t) { D1.b.s = int(b.s); D1.b.t = int(b.t); } D1.b.k = Math.max(D1.b.k, int(b.k)); D1.b.r = Math.max(D1.b.r, int(b.r));
-    if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
+    if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; if (QUEST[o.w.q]) D1.w.q = o.w.q; for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
   }
-  const skey = (g, k) => SKINS[g].tier ? 'c_' + k : g === 'pistole' ? 'p_' + k : k; // Kirsche und Gold gibt es in mehreren Gruppen
-  const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, own = (g, k) => !SKINS[g].L[k].p || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
-  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const g in SKINS) if (!(SKINS[g].tier > 1)) for (const k in SKINS[g].L) if (q.s[skey(g, k)]) n -= SKINS[g].L[k].p; for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own] === 1) n -= ATT[k].p; return Math.max(0, n); }
+  const skey = (g, k) => SKINS[g].tier ? 'c_' + k : g === 'pistole' ? 'p_' + k : g === 'magier' ? 'm_' + k : k; // Kirsche und Gold gibt es in mehreren Gruppen
+  const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, own = (g, k) => !QUEST[qid(g, k)] || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
+  function ess(q = D) { let n = 0; for (const k in q.e) n += q.e[k]; n = Math.floor(n / 10); for (const k in q.p) n += q.p[k]; for (const k in q.u) for (let i = 0; i < q.u[k]; i++) n -= cost(k, i); for (const k in ATT) if (ATT[k].own && q.s[ATT[k].own] === 1) n -= ATT[k].p; return Math.max(0, n); }
   const so = o => Object.entries(o || {}).sort((a, b) => a[0] < b[0] ? -1 : 1), str = q => JSON.stringify([q.g || 0, so(q.e), so(q.p), so(q.u), so(q.s), so(q.a), so(q.b), so(q.w)]), used = q => q.g || q.w.t || q.b.r || Object.keys(q.e).length || Object.keys(q.p || {}).length;
   function local(i) { try { localStorage.setItem(KEY(i), JSON.stringify({ ...all[i], dev })); localStorage.setItem('blutbluete-stand', no); } catch (e) { } }
   function save(i = no) { local(i); push(i); }
@@ -54,10 +56,10 @@ const Meta = (() => {
   const worn = g => pv[g] !== undefined ? pv[g] : D.w[g], stamp1 = () => { D.w.t = Math.max(D.w.t + 1, Date.now()); };
   let lk = '';
   function look() { // Aussehen auf Held und Waffen anwenden
-    if (!HM || !HM.g || !Models.homeB) return; const id = ['hose', 'klinge', 'haar', 'pistole'].map(worn), o = lk.split(','); if (lk === id.join()) return; lk = id.join(); const h = SKINS.hose.L[id[0]], k = SKINS.klinge.L[id[1]], r = SKINS.haar.L[id[2]], p = SKINS.pistole.L[id[3]], gl = R3.gl, hr = r.c === null ? null : r.h;
-    if (o[0] !== id[0]) { gl.deleteTexture(R3.texs.trunk); R3.texs.trunk = R3.tex(texTrunk(id[0]), true, true); } if (o[0] !== id[0] || o[2] !== id[2]) { gl.deleteTexture(R3.texs.atlas); R3.texs.atlas = R3.tex(texAtlas(id[0], hr)); }
-    if (o[2] !== id[2]) { const g = HM.g, c = g.c0 || (g.c0 = g.c.slice()); g.c = c.slice(); if (hr) { const t = hex(r.c); for (let i = HM.hair[0]; i < HM.hair[1]; i++) { const l = (c[i * 4] * .3 + c[i * 4 + 1] * .6 + c[i * 4 + 2] * .1) / .62; for (let j = 0; j < 3; j++) g.c[i * 4 + j] = Math.min(1, t[j] * l + (l > 1.1 ? .05 : 0)); } } const old = HM.mesh; HM.mesh = R3.mesh(g); if (old) R3.free(old); UI.face(hr); }
-    if (o[1] !== id[1]) { SWC = k.c; const o2 = Models.sword; Models.sword = R3.mesh(buildSword()); SWC = SKINS.klinge.L.rubin.c; if (o2) R3.free(o2); R3.trailC = k.t; } if (o[3] !== id[3]) { const o3 = Models.gun; Models.gun = R3.mesh(buildGun(p.c)); if (o3) R3.free(o3); }
+    if (!HM || !HM.g || !Models.homeB) return; const id = ['hose', 'klinge', 'haar', 'pistole', 'magier'].map(worn), o = lk.split(','); if (lk === id.join()) return; lk = id.join(); const gl = R3.gl;
+    if (o[0] !== id[0]) { gl.deleteTexture(R3.texs.trunk); R3.texs.trunk = R3.tex(texTrunk(id[0]), true, true); gl.deleteTexture(R3.texs.atlas); R3.texs.atlas = R3.tex(texAtlas(id[0], null)); }
+    if (o[2] !== id[2] && (o[2] || id[2] !== 'blond')) { const old = HM.mesh, n = heroMesh(id[2]); Object.assign(HM, n); HM.mesh = R3.mesh(HM.g); if (old) R3.free(old); }
+    const sw = (i, key, B) => { if (o[i] === id[i]) return; const a = Models[key]; Models[key] = R3.mesh((B[id[i]] || Object.values(B)[0])()); if (a) R3.free(a); }; sw(1, 'sword', MELEE); sw(3, 'gun', RANGE); sw(4, 'staff', MAGIE); R3.trailC = [.78, .05, .16];
   }
   return {
     load, sync, look, save, cost, lvl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
@@ -65,7 +67,8 @@ const Meta = (() => {
     bank(n, r) { D.p[dev] = (D.p[dev] || 0) + Math.max(0, Math.round(n)); if (r) { const b = D.b, t = Math.floor(r.time); if (r.stage > b.s || r.stage === b.s && t > b.t) { b.s = r.stage; b.t = t; } b.k = Math.max(b.k, r.kills); b.r++; } save(); },
     buy(k) { const l = lvl(k); if (l >= UPS[k].max || ess() < cost(k, l)) return false; D.u[k] = l + 1; save(); return true; },
     preview(g, k) { pv = g ? { ...pv, [g]: k } : {}; look(); }, prev: () => pv,
-    wear(g, k) { if (!own(g, k)) { if (ess() < SKINS[g].L[k].p) return false; D.s[skey(g, k)] = 1; } D.w[g] = k; delete pv[g]; stamp1(); look(); save(); return true; },
+    quest: () => D.w.q, setQuest(id) { D.w.q = id; stamp1(); save(); }, unlock(id) { const [g, k] = qSkin(id); D.s[skey(g, k)] = 1; save(); },
+    wear(g, k) { if (!own(g, k)) return false; D.w[g] = k; delete pv[g]; stamp1(); look(); save(); return true; },
     arm(k) { D.w.arm = k; delete pv.arm; stamp1(); save(); }, buyA(id) { if (ownA(id)) return true; if (ess() < ATT[id].p) return false; D.s[ATT[id].own] = 1; save(); return true; },
     kit: w => readKit(w, D.w[w + 'K']).map((id, i) => ownA(id) ? id : KIT0[w][i]), setKit(w, i, id) { const L = this.kit(w), j = L.indexOf(id); if (!ownA(id) || !fitsKit(id, w, i)) return false; if (j >= 0) L[j] = L[i]; L[i] = id; D.w[w + 'K'] = L.join(); stamp1(); save(); return true; }
   };
