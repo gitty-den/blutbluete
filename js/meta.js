@@ -18,15 +18,15 @@ const SKINS = { // Aussehen kommt nur über Nebenquests, p bleibt 0
   hose: { n: 'Hose', L: { avocado: { n: 'Avocado', p: 0, c: ['#d3ea34', '#3f8a2a', '#8c4725'] }, kirsche: { n: 'Kirsche', p: 0, c: ['#f6bccb', '#c5203c', '#4c7a3a'] }, melone: { n: 'Melone', p: 0, c: ['#a9e0c4', '#e5455c', '#2f7a44'] }, zitrone: { n: 'Zitrone', p: 0, c: ['#5fb4d8', '#f8dc3e', '#5a9a34'] }, schaedel: { n: 'Schädel', p: 0, c: ['#1d1a28', '#e9e0d2', '#c5203c'] } } },
   klinge: { n: 'Schnitter-Waffe', L: { rubin: { n: 'Blutklinge', p: 0 }, axt: { n: 'Aderaxt', p: 0 }, sense: { n: 'Dornensense', p: 0 }, hammer: { n: 'Knospenhammer', p: 0 }, katana: { n: 'Blütenkatana', p: 0 } } },
   pistole: { n: 'Schützen-Waffe', L: { kakao: { n: 'Wasserpistole', p: 0 }, kanne: { n: 'Gießkanne', p: 0 }, spritze: { n: 'Riesenspritze', p: 0 }, flasche: { n: 'Sektflasche', p: 0 } } },
-  magier: { n: 'Magier-Waffe', L: { dorn: { n: 'Dornenstab', p: 0 }, buch: { n: 'Blutbuch', p: 0 }, laterne: { n: 'Seelenlaterne', p: 0 } } },
+  magier: { n: 'Magier-Waffe', L: { dorn: { n: 'Rosenstab', p: 0 }, buch: { n: 'Herbarium', p: 0 }, laterne: { n: 'Blumenlaterne', p: 0 } } },
   haar: { n: 'Frisur', L: { blond: { n: 'Vokuhila', p: 0 }, iro: { n: 'Irokese', p: 0 }, zopf: { n: 'Zopf', p: 0 }, dutt: { n: 'Dutt', p: 0 }, afro: { n: 'Lockenkopf', p: 0 } } }
 };
 for (const k in COSTUME) COSTUME[k].p = 0;
 for (const [i, w] of ['w1', 'w2', 'w3'].entries()) SKINS[w] = { n: ['Stufe 10 bis 19', 'Stufe 20 bis 49', 'Stufe 50 bis 100'][i], L: COSTUME, tier: i + 1 };
 const Meta = (() => {
   // Drei Speicherstände. Zusammenführbar ohne Verluste: verdiente Essenz je Gerät zählt nur hoch, Ausgaben ergeben sich aus dem Besitz. g zählt Löschungen
-  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '', magierK: '', q: 'klinge:axt' }, blank = (g = 0) => ({ v: 2, g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', magier: 'dorn', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
-  const all = [blank(), blank(), blank()], sy = [0, 1, 2].map(() => ({ doc: null, ready: false, busy: false, dirty: false, last: '' })), KEY = i => 'blutbluete-garten' + (i ? '-' + (i + 1) : ''); let no = 0, D = all[0], dev = 'd' + Math.random().toString(36).slice(2, 10), pv = {};
+  const DW = { arm: 'klinge', s1: 0, s2: 0, s3: 0, s4: 0, q1: 0, q2: 0, q3: 0, q4: 0, klingeK: '', pistoleK: '', magierK: '', q: 'klinge:axt', qn: 0 }, blank = (g = 0) => ({ v: 2, g, e: {}, p: {}, u: {}, s: {}, a: {}, b: { s: 0, t: 0, k: 0, r: 0 }, w: { hose: 'avocado', klinge: 'rubin', haar: 'blond', pistole: 'kakao', magier: 'dorn', w1: 'hotdog', w2: 'ritter', w3: 'drache', ...DW, t: 0 } });
+  const all = [blank(), blank(), blank()], sy = [0, 1, 2].map(() => ({ doc: null, ready: false, busy: false, dirty: false, last: '' })), KEY = i => 'blutbluete-garten' + (i ? '-' + (i + 1) : ''); let no = 0, D = all[0], dev = 'd' + Math.random().toString(36).slice(2, 10), pv = {}, dq = false;
   const int = (v, m = 1e9) => Number.isFinite(+v) ? clamp(Math.floor(+v), 0, m) : 0, own0 = k => /^alt_([sq][1-4]a?|[uxm][1-9])$/.test(k);
   function merge(i, o) {
     if (!o || typeof o !== 'object') return; const g = int(o.g); if (g < all[i].g) return; if (g > all[i].g) { all[i] = blank(g); if (i === no) D = all[i]; } const D1 = all[i];
@@ -34,7 +34,7 @@ const Meta = (() => {
     for (const g1 in SKINS) for (const k in SKINS[g1].L) if ((o.s || {})[skey(g1, k)]) D1.s[skey(g1, k)] = 1; for (const k in o.s || {}) if (own0(k)) D1.s[k] = Math.max(D1.s[k] || 0, int(o.s[k], 2) || 1);
     if (int(o.v) < 2 && (int((o.b || {}).r) || int((o.w || {}).t, 1e14))) for (const k of ['alt_s4a', 'alt_x1', 'alt_q4a']) D1.s[k] = 2; D1.v = 2; // früher gratis: alte Spielstände behalten sie
     const b = o.b || {}; if (int(b.s) > D1.b.s || int(b.s) === D1.b.s && int(b.t) > D1.b.t) { D1.b.s = int(b.s); D1.b.t = int(b.t); } D1.b.k = Math.max(D1.b.k, int(b.k)); D1.b.r = Math.max(D1.b.r, int(b.r));
-    if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; if (QUEST[o.w.q]) D1.w.q = o.w.q; for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
+    if (o.w && int(o.w.t, 1e14) > D1.w.t) { for (const g1 in SKINS) if (SKINS[g1].L[o.w[g1]]) D1.w[g1] = o.w[g1]; if (WEAPONS[o.w.arm]) D1.w.arm = o.w.arm; if (QUEST[o.w.q]) { D1.w.q = o.w.q; D1.w.qn = int(o.w.qn, 1e6); } for (const s in ABIL) D1.w[s] = o.w[s] ? 1 : 0; for (const k in WEAPONS) D1.w[k + 'K'] = readKit(k, o.w[k + 'K']).join(); D1.w.t = int(o.w.t, 1e14); }
   }
   const skey = (g, k) => SKINS[g].tier ? 'c_' + k : g === 'pistole' ? 'p_' + k : g === 'magier' ? 'm_' + k : k; // Kirsche und Gold gibt es in mehreren Gruppen
   const cost = (k, l) => Math.round(UPS[k].p * UPS[k].f ** l), lvl = k => D.u[k] || 0, own = (g, k) => !QUEST[qid(g, k)] || !!D.s[skey(g, k)], ownA = id => !ATT[id].own || !!D.s[ATT[id].own];
@@ -45,13 +45,16 @@ const Meta = (() => {
   async function push(i) { const y = sy[i]; if (!y.ready || !y.doc || !used(all[i])) return; if (y.busy) { y.dirty = true; return; } const s = str(all[i]); if (s === y.last) return; y.busy = true; try { await y.doc.set(JSON.parse(JSON.stringify(all[i]))); y.last = s; } catch (e) { } y.busy = false; if (y.dirty) { y.dirty = false; push(i); } }
   function load() {
     for (let i = 0; i < 3; i++) try { const o = JSON.parse(localStorage.getItem(KEY(i)) || 'null'); if (o) { if (/^d[a-z0-9]{1,12}$/.test(o.dev)) dev = o.dev; merge(i, o); } } catch (e) { }
-    try { no = int(localStorage.getItem('blutbluete-stand'), 2); } catch (e) { } D = all[no]; const b = all[0].b; if (!b.s && G.best.stage && !all[0].g) Object.assign(b, { s: G.best.stage, t: Math.floor(G.best.time), k: G.best.kills, r: 1 });
+    max3(); try { no = int(localStorage.getItem('blutbluete-stand'), 2); } catch (e) { } D = all[no]; const b = all[0].b; if (!b.s && G.best.stage && !all[0].g) Object.assign(b, { s: G.best.stage, t: Math.floor(G.best.time), k: G.best.kills, r: 1 });
   }
   async function sync() {
     try {
       const c = window.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
-      for (let i = 0; i < 3; i++) { const y = sy[i]; y.doc = db.doc('data/users/' + id + '/stand' + (i ? i + 1 : '')); y.doc.onSnapshot(q => { if (q.metadata && q.metadata.fromCache && !q.exists) return; const w0 = JSON.stringify(all[i].w); if (q.exists) merge(i, q.data()); y.ready = true; y.last = q.exists ? str(q.data()) : ''; if (i === no && JSON.stringify(D.w) !== w0 && !run) look(); local(i); push(i); UI.refresh(); }, () => { }); }
+      for (let i = 0; i < 3; i++) { const y = sy[i]; y.doc = db.doc('data/users/' + id + '/stand' + (i ? i + 1 : '')); y.doc.onSnapshot(q => { if (q.metadata && q.metadata.fromCache && !q.exists) return; const w0 = JSON.stringify(all[i].w); if (q.exists) merge(i, q.data()); if (i === 2) max3(); y.ready = true; y.last = q.exists ? str(q.data()) : ''; if (i === no && JSON.stringify(D.w) !== w0 && !run) look(); local(i); push(i); UI.refresh(); }, () => { }); }
     } catch (e) { }
+  }
+  function max3() { // Stand 3 ist zum Ausprobieren da: alles frei, immer
+    const q = all[2]; for (const k in UPS) q.u[k] = UPS[k].max; for (const k in WEAPONS) q.a[k] = WMAX - 1; for (const g in SKINS) for (const k in SKINS[g].L) q.s[skey(g, k)] = 1; for (const k in ATT) if (ATT[k].own) q.s[ATT[k].own] = 2; q.p.dmaxed = 99999; q.b.s = Math.max(1, q.b.s); q.b.r = Math.max(1, q.b.r); q.v = 2;
   }
   const worn = g => pv[g] !== undefined ? pv[g] : D.w[g], stamp1 = () => { D.w.t = Math.max(D.w.t + 1, Date.now()); };
   let lk = '';
@@ -63,11 +66,11 @@ const Meta = (() => {
   }
   return {
     load, sync, look, save, cost, lvl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
-    use(i) { no = i; D = all[i]; pv = {}; look(); local(i); }, wipe(i) { all[i] = blank(all[i].g + 1); if (i === no) { D = all[i]; pv = {}; look(); } save(i); },
-    bank(n, r) { D.p[dev] = (D.p[dev] || 0) + Math.max(0, Math.round(n)); if (r) { const b = D.b, t = Math.floor(r.time); if (r.stage > b.s || r.stage === b.s && t > b.t) { b.s = r.stage; b.t = t; } b.k = Math.max(b.k, r.kills); b.r++; } save(); },
+    use(i) { no = i; D = all[i]; pv = {}; look(); local(i); }, wipe(i) { all[i] = blank(all[i].g + 1); if (i === 2) max3(); if (i === no) { D = all[i]; pv = {}; look(); } save(i); },
+    bank(n, r) { D.p[dev] = (D.p[dev] || 0) + Math.max(0, Math.round(n)); if (r) { const b = D.b, t = Math.floor(r.time); if (r.stage > b.s || r.stage === b.s && t > b.t) { b.s = r.stage; b.t = t; } b.k = Math.max(b.k, r.kills); b.r++; } stamp1(); save(); },
     buy(k) { const l = lvl(k); if (l >= UPS[k].max || ess() < cost(k, l)) return false; D.u[k] = l + 1; save(); return true; },
     preview(g, k) { pv = g ? { ...pv, [g]: k } : {}; look(); }, prev: () => pv,
-    quest: () => D.w.q, setQuest(id) { D.w.q = id; stamp1(); save(); }, unlock(id) { const [g, k] = qSkin(id); D.s[skey(g, k)] = 1; save(); },
+    quest: () => D.w.q, setQuest(id) { if (D.w.q !== id) D.w.qn = 0; D.w.q = id; stamp1(); save(); }, qn: () => D.w.qn || 0, qprog(n) { D.w.qn = n; dq = true; }, qsave() { if (dq) { dq = false; stamp1(); save(); } }, unlock(id) { const [g, k] = qSkin(id); D.s[skey(g, k)] = 1; save(); },
     wear(g, k) { if (!own(g, k)) return false; D.w[g] = k; delete pv[g]; stamp1(); look(); save(); return true; },
     arm(k) { D.w.arm = k; delete pv.arm; stamp1(); save(); }, buyA(id) { if (ownA(id)) return true; if (ess() < ATT[id].p) return false; D.s[ATT[id].own] = 1; save(); return true; },
     kit: w => readKit(w, D.w[w + 'K']).map((id, i) => ownA(id) ? id : KIT0[w][i]), setKit(w, i, id) { const L = this.kit(w), j = L.indexOf(id); if (!ownA(id) || !fitsKit(id, w, i)) return false; if (j >= 0) L[j] = L[i]; L[i] = id; D.w[w + 'K'] = L.join(); stamp1(); save(); return true; }

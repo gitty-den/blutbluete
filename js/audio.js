@@ -96,6 +96,8 @@ const Sound = (() => {
     hurt: t => { tone('sawtooth', 170, 80, t, .22, .24, bus.sfx, { lp: 900 }); noise('lowpass', 1100, 150, 1, t, .2, .5, bus.sfx); },
     growl: t => { const f = rnd(62, 105); tone('sawtooth', f, f * .62, t, rnd(.5, .9), .1, [bus.sfx, bus.revS], { lp: rnd(420, 800), ft: 'bandpass', q: 4, a: .09 }); },
     roar: t => { for (let i = 0; i < 4; i++) tone('sawtooth', 58 + i * 17, 30 + i * 6, t, 1.7, .2, [bus.sfx, bus.revS], { lp: 420 + i * 260, ft: 'bandpass', q: 3, a: .15 }); noise('lowpass', 900, 80, 1, t, 1.6, .4, [bus.sfx, bus.revS], .1); },
+    dig: t => { noise('lowpass', 340, 120, .6, t, .3, .1, bus.sfx); noise('bandpass', 1500, 600, .7, t + .05, .16, .02, bus.sfx); },
+    donner: t => { noise('highpass', 5200, 900, .5, t, .13, .42, [bus.sfx, bus.revS]); noise('lowpass', 900, 70, .7, t + .03, .55, .5, [bus.sfx, bus.revS]); tone('sine', 150, 34, t, .42, .55, bus.sfx); tone('triangle', 1760, 520, t, .16, .1, [bus.sfx, bus.revS]); },
     slam: t => { tone('sine', 110, 26, t, .8, .8, bus.sfx); noise('lowpass', 1400, 60, .8, t, .6, .7, [bus.sfx, bus.revS]); },
     warn: t => { tone('square', 620, 580, t, .1, .05, bus.sfx, { lp: 1500 }); },
     throw: t => noise('bandpass', 1300, 500, 2, t, .2, .25, bus.sfx, .03),

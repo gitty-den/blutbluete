@@ -3,7 +3,7 @@
 const WEAPONS = {
   klinge: { n: 'Schnitter', s: 'Nah dran, trifft ganze Gruppen', d: 'Breite Hiebe mit viel Wucht.', two: 'Doppelklinge' },
   pistole: { n: 'Schütze', s: 'Dauerfeuer auf Abstand', d: 'Schneller Strahl, der Tank pumpt sich selbst wieder voll.', two: 'Doppelpistole' },
-  magier: { n: 'Magier', s: 'Suchende Kugeln und Zauber', d: 'Blutkugeln finden ihr Ziel.', two: 'Zwei Kugeln' }
+  magier: { n: 'Magier', s: 'Suchende Blüten und Zauber, wächst mit jeder Stufe', d: 'Blüten finden ihr Ziel.', two: 'Eine Blüte mehr' }
 };
 const WMAX = 6; // alte Speicherstände: Waffenstufen aus dem Garten, zählen nicht mehr
 const ABIL = { // je Platz zwei Attacken; die zweite ersetzt Name und Bild im Blütenbaum
