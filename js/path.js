@@ -82,7 +82,7 @@ function menuScene(id) {
   SC = { s, i, o, t: 0, m: m + s.c.a, x: o[0], z: o[1], shot: 1.2, foe: null }; hero.x = o[0]; hero.z = o[1]; const F = (sd, d, t, k) => { const x = o[0] + Math.sin(SC.m) * d + Math.cos(SC.m) * sd, z = o[1] + Math.cos(SC.m) * d - Math.sin(SC.m) * sd; if (World.wk(x, z) > -.3) return null; const f = spawn(t, k, x, z, 'chase'); f.dis = 0; return f; };
   if (s.foes) [[-2.6, 7, 'wander', 0], [2.9, 8, 'long', 1], [-5.2, 10, 'sprint', 1], [5.4, 11.5, 'long', 0], [.6, 12, 'shade', 0]].forEach(q => F(...q)); if (s.gun) { SC.foe = F(-2.7, .5, 'wander', 0); } Sound.mode('menu');
 }
-const clearAll = () => { foes = []; decals = []; fxs = []; shots = []; drops = []; blades = []; flowers = []; floats = []; trail = []; trailL = []; parts = []; ghosts = []; spikes = []; hazards = []; };
+const clearAll = () => { foes = []; decals = []; fxs = []; shots = []; drops = []; blades = []; flowers = []; floats = []; trail = []; trailL = []; parts = []; ghosts = []; spikes = []; hazards = []; BZ = []; };
 function drawMenu(S, asp) {
   const H = hero, s = SC.s, c = s.c, port = asp < .9, t = G.time, dt = Math.min(.05, Math.max(0, t - (SC.pt || t))); SC.pt = t; SC.t += dt; const wr = G.wear = lerp(G.wear || 0, UI.wearing(), .12), la = G.state === 'launch' ? G.lt : 0, arm = UI.viewArm();
   if (s.walk && wr < .3) { SC.x -= Math.sin(SC.m) * s.walk * dt; SC.z -= Math.cos(SC.m) * s.walk * dt; if (World.wk(SC.x, SC.z) > -1.2 || Math.hypot(SC.x - SC.o[0], SC.z - SC.o[1]) > 9) { SC.x = SC.o[0]; SC.z = SC.o[1]; } H.ph += dt * 3.9; }

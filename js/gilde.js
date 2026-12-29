@@ -7,7 +7,8 @@ function meet(t) { // Vorstellung beim ersten Auftauchen, höchstens zweimal je 
   run.met[t] = 1; if ((metN[t] | 0) >= 2) return; metN[t] = (metN[t] | 0) + 1; try { localStorage.setItem('blutbluete-met', JSON.stringify(metN)); } catch (e) { } run.meetT = run.time + 3; UI.banner(...MEET[t]);
 }
 const countF = t => foes.reduce((n, f) => n + (f.type === t && alive(f) ? 1 : 0), 0);
-function poolNew(pool, r) { if (r >= 2 && countF('shield') < 1 + (r / 5 | 0)) pool.push(['shield', 1.7]); if (r >= 3 && countF('sniper') < 1 + (r / 5 | 0)) pool.push(['sniper', 1.6]); if (r >= 3 && countF('healer') < 1 + (r / 8 | 0) && foes.length > 3) pool.push(['healer', 1.5]); }
+function poolNew(pool, r) { if (run && run.called && run.need > 0) return; // im Bosskampf nur einfache Gegner
+  if (r >= 2 && countF('shield') < 1 + (r / 5 | 0)) pool.push(['shield', 1.7]); if (r >= 3 && countF('sniper') < 1 + (r / 5 | 0)) pool.push(['sniper', 1.6]); if (r >= 3 && countF('healer') < 1 + (r / 8 | 0) && foes.length > 3) pool.push(['healer', 1.5]); }
 
 /* Schild: fängt alles von vorn ab, Attacken und viele Treffer reißen es weg */
 function guard(f, o) {
@@ -16,7 +17,7 @@ function guard(f, o) {
   f.clang = 1; const x = f.x + Math.sin(f.yaw) * .6, z = f.z + Math.cos(f.yaw) * .6; sparks(x, 1.1, z, 7, [1, .85, .5]); Sound.play('blade'); return true;
 }
 function breakGuard(f) { f.broke = 5; f.gd = 8; f.st = 'stag'; f.t = 0; f.stagD = 1.5; f.tok = false; f.bx = f.x + Math.sin(f.yaw) * 1.3; f.bz = f.z + Math.cos(f.yaw) * 1.3; f.by = f.yaw; Sound.play('slam'); Sound.play('crit'); shake(.35); ring(f.x, f.z, 2.6, .4, [1, .8, .4, 1], .35); star(f.x, 1.2, f.z, 2.6, [1, .85, .5]); sparks(f.x, 1.1, f.z, 26, [1, .8, .4]); }
-const healT = f => foes.filter(q => q !== f && alive(q) && q.type !== 'healer' && !q.sleep && Math.hypot(q.x - f.x, q.z - f.z) < 11);
+const healT = f => foes.filter(q => q !== f && alive(q) && q.type !== 'healer' && !q.bo && !q.limb && !q.sleep && Math.hypot(q.x - f.x, q.z - f.z) < 11);
 function doHeal(f) { const L = healT(f).filter(q => q.hp < q.max).sort((a, b) => a.hp / a.max - b.hp / b.max).slice(0, 3); for (const q of L) { const n = Math.min(q.max - q.hp, q.type === 'boss' ? q.max * .05 : q.max * .4); q.hp += n; float(q.x, 2 * q.sc, q.z, '+' + Math.round(n), '#7af0a0', 1); ring(q.x, q.z, 1.3, .5, [.35, 1, .55, 1], .3); for (let i = 0; i < 10; i++) part({ x: q.x + rnd(-.4, .4), y: rnd(.1, 1.2), z: q.z + rnd(-.4, .4), vy: rnd(1, 2.6), g: -.3, s: .06, k: 1, c: [.4, 1, .6], em: 1, l: .8, asp: .6 }); } if (L.length) Sound.play('heal'); ring(f.x, f.z, 3, .5, [.35, 1, .55, 1], .2); }
 function snipe(f) { Sound.play('throw'); Sound.play('crit'); shake(.12); const x = f.x + Math.sin(f.yaw) * .9, z = f.z + Math.cos(f.yaw) * .9; star(x, 1.35, z, 1.6, [1, .35, .35]); shots.push({ k: 'thorn', x, z, a: f.yaw, v: 24, t: 0, l: .95, dmg: f.dmg }); }
 /* Eigenes Verhalten im Verfolgen: liefert [will nähern, seitlich, darf zuschlagen] */
