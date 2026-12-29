@@ -65,7 +65,7 @@ const QUEST = {
   'kos:samurai': { t: 'Weiche 20-mal in letzter Sekunde aus', k: 'perf', n: 20 }, 'kos:robo': { t: 'Schmiede deine Waffe 5-mal', k: 'forge', n: 5 }, 'kos:koenig': { t: 'Sammle 4000 Essenz', k: 'ess', n: 4000 }
 };
 const qid = (g, k) => (SKINS[g].tier ? 'kos' : g) + ':' + k, qSkin = id => { const [g, k] = id.split(':'); return g === 'kos' ? ['w1', k] : [g, k]; }, qName = id => { const [g, k] = qSkin(id); return SKINS[g].L[k].n; };
-const qOn = () => { const id = Meta.quest(); return run && !run.demo && id && QUEST[id] && (!QUEST[id].a || QUEST[id].a === run.arm) ? QUEST[id] : null; };
+const qOn = () => { const id = Meta.quest(); return run && !run.demo && !run.ueb && id && QUEST[id] && (!QUEST[id].a || QUEST[id].a === run.arm) ? QUEST[id] : null; };
 /* l: zählt über mehrere Läufe weiter, bis man die Aufgabe wechselt */
 const qNow = q => q.l ? Meta.qn() : run && run.qn || 0;
 function qe(k, v = 1, max) { // Ereignis im Lauf zählt für die gewählte Nebenquest

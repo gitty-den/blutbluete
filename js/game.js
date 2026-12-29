@@ -314,7 +314,7 @@ function stepHero(dt) {
     if (h.t < 1.3 && Math.random() < .8) { const a = rnd(TAU), r = rnd(1, 2.6); part({ x: q.x + Math.cos(a) * r, y: rnd(0, .6), z: q.z + Math.sin(a) * r, vx: -Math.sin(a) * 3, vz: Math.cos(a) * 3, vy: rnd(1.5, 4), g: -.6, s: .07, k: 1, c: pick([[1, .93, .75], [1, .8, .4], [1, .55, .6]]), l: 1, em: 1, asp: .6, vr: 5 }); }
     if (h.t > 1.35 && !h.did) { h.did = 1; Sound.play('bloom'); Sound.play('level'); G.flash = .5; punch(1.2); shake(.5); beam(q.x, q.z, 1.8, 18, 1.5, [1, .86, .55]); ring(q.x, q.z, 13, 1, [1, .88, .6, 1], .2); lily(q.x, q.z, 6, 1.2, [1, .85, .6]); for (let i = 0; i < 60; i++) { const a = rnd(TAU), s = rnd(.5, 3); part({ x: q.x + Math.cos(a) * .6, y: rnd(.2, 2), z: q.z + Math.sin(a) * .6, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: rnd(3, 9), g: 1.5, s: .09, k: 1, c: pick([[1, .95, .82], [1, .8, .4], [.95, .4, .5]]), l: 2.2, asp: .6, vr: 5 }); } }
     if (h.t > 2.9 && G.state === 'play') { cashIn(true); G.state = 'over'; UI.over(); } }
-  else if (h.st === 'dead') { h.vx *= .85; h.vz *= .85; if (h.t > 1.5 && G.state === 'play') { G.state = 'over'; UI.over(); } }
+  else if (h.st === 'dead') { h.vx *= .85; h.vz *= .85; if (h.t > 1.5 && G.state === 'play') { if (run.ueb) { if (!run.ueb.x) { run.ueb.x = 1; Ueb.lost(); } } else { G.state = 'over'; UI.over(); } } }
   if (isGun() && h.st !== 'dead' && h.st !== 'home') stepGun(dt); else if (mage() && h.st !== 'dead' && h.st !== 'home') stepMag(dt);
   h.x += h.vx * dt; h.z += h.vz * dt; if (h.st !== 'exit') collide(h, .38);
   heroPose(dt); trailPts(dt, on && armed()); const sw = Math.hypot(h.vx, h.vz); { const r = h.rig.hair, tx = sw * .075 + Math.sin(G.time * 11) * sw * .014, tz = clamp(-h.lean * 1.4, -.5, .5); h.hv0 = (h.hv0 + (tx - r[0]) * dt * 130) * Math.exp(-dt * 9); h.hv1 = (h.hv1 + (tz - r[1]) * dt * 130) * Math.exp(-dt * 9); r[0] = clamp(r[0] + h.hv0 * dt, -.35, 1); r[1] = clamp(r[1] + h.hv1 * dt, -.6, .6); } h.rig.solve(h.pose, h.x, h.y, h.z, h.yaw, hsc());
@@ -400,10 +400,11 @@ function awaken() { // Tor wecken: im Kreis Gegner zu Blumen machen, bei halbem 
   Sound.mode('boss'); Sound.play('moon'); shake(.7); punch(.8); beam(T.x, T.z, 1.3, 16, 1.4); ring(T.x, T.z, 9, .9, [1, .3, .42, 1], .3);
 }
 function openGate() {
+  if (run.ueb) { Ueb.won(); return; }
   const T = World.tp; run.tp = 'open'; run.phase = 'open'; growGarden(T.x, T.z, 1); Sound.mode('calm'); Sound.play('bloom'); Sound.play('level'); G.flash = .3; shake(.6); punch(1); ring(T.x, T.z, 24, 1.3, [1, .4, .5, 1], .15); beam(T.x, T.z, 1.8, 18, 1.6, [1, .75, .35]); swirl(T.x, T.z, 7, 90, 5); for (const f of foes) if (alive(f)) kill(f, { flower: 1 }); if (run.goal) goalDone(); plantHome(); UI.mission(1);
 }
 /* Heimkehr: neben dem offenen Tor blüht eine helle Lilie. Wer hineinsteigt, bringt alles nach Hause */
-function cashIn(home) { if (!run || run.bank) return; tallyEss(); run.bank = { home, b0: Meta.all(Meta.no).b.s || 0, sum: run.sum, m: home ? harvest() : keepRate(), n: pearls(home) }; Meta.bank(run.bank.n, run); }
+function cashIn(home) { if (!run || run.bank || run.ueb) return; tallyEss(); run.bank = { home, b0: Meta.all(Meta.no).b.s || 0, sum: run.sum, m: home ? harvest() : keepRate(), n: pearls(home) }; Meta.bank(run.bank.n, run); }
 function plantHome() { if (run.stage % 4) return; const T = World.tp; let b = null, bd = 1e9; for (let i = 0; i < 40; i++) { const s = i & 1 ? 1 : -1, a = T.f + s * (.75 + (i >> 1) * .11), x = T.x + Math.sin(a) * 5.4, z = T.z + Math.cos(a) * 5.4, w = World.wk(x, z); if (World.pois.some(q => Math.hypot(q.x - x, q.z - z) < 3)) continue; const c = (w < -1 ? 0 : 50 + w * 10) + (i >> 1); if (c < bd) { bd = c; b = [x, z]; } } run.home = { x: b[0], z: b[1], t: -.7 }; }
 function goHome() { qe('home'); const h = hero; h.st = 'home'; h.t = 0; h.did = 0; h.inv = 99; h.spin = 0; h.py0 = h.yaw; trail = []; run.moonT = 0; run.sky = null; run.prompt = ''; Sound.play('vine'); Sound.play('petal'); swirl(run.home.x, run.home.z, 2.4, 40, 3); }
 function useMap(th, shop = false, kind = '') { if (World) World.statics.forEach(m => R3.free(m)); World = buildWorld(R3, th, shop, kind); }
@@ -422,7 +423,7 @@ function stepSky(dt) {
     if (Math.random() < .8) part({ x: k.x + rnd(-.8, .8), y: k.y - rnd(0, 4), z: k.z + rnd(-.8, .8), vx: rnd(-1, 1), vy: rnd(-1, 1), vz: rnd(-1, 1), g: .4, s: .08, k: 1, c: pick(PE), l: .9, asp: .6, vr: 5, em: 1 }); }
 }
 function stepRun(dt) {
-  run.time += dt; run.t -= dt; stepTor(dt);
+  if (run.ueb && Ueb.step(dt)) return; run.time += dt; run.t -= dt; stepTor(dt);
   stepPods(dt); stepRules(dt); if (G.state !== 'play') return; stepStorm(dt); stepWater(dt); if (run.moonT > 0) run.moonT -= dt; if (run.home) run.home.t += dt;
   stepSky(dt);
   R3.red += ((run.moonT > 0 ? 1 : run.swarm ? .85 : 0) - R3.red) * (1 - Math.exp(-dt * 2.2));
@@ -539,8 +540,10 @@ function tickGame(raw) {
 }
 function frame(t) {
   requestAnimationFrame(frame); const raw = clamp((t - lastT) / 1000 || .016, 0, .05); fAvg += ((t - lastT) - fAvg) * .05; lastT = t; UI.fit(); UI.pad(raw);
+  try {
   if (G.state === 'launch') { G.lt += raw; if (G.lt > .72 && !G.lw) { G.lw = 1; UI.wipe(() => { G.lw = 0; startRun(); }); } }
-  if (G.state !== 'pause') { tickGame(raw); draw(); UI.overlay(); } UI.hud(); Karte.draw();
+  if (G.state !== 'pause') { tickGame(raw); draw(); UI.overlay(); } UI.hud(); Karte.draw(); Report.good();
+  } catch (e) { Report.crash(e); if (fN++ < 5) console.error(e); }
 }
 async function boot() {
   const say = async (t, p) => { UI.load(t, p); await new Promise(r => setTimeout(r, 30)); };
