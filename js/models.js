@@ -21,6 +21,7 @@ const C = (b, a, e, r1, r2, col, k = .025, m = 0) => ({ b, e: 0, a, d: [e[0] - a
 const mir = (b, f) => [f(b[0], -1), f(b[1], 1)];
 
 function sdfMesh(prims, bind, h, out) {
+  if (HD) h *= prims.length > 60 && h < .017 && h > .012 ? .55 : .62;
   // je Knochen gruppieren, Hüllkugeln und Rasterbereich bestimmen
   const bones = []; const lo = [9, 9, 9], hi = [-9, -9, -9];
   prims.forEach(p => {
@@ -84,8 +85,34 @@ function sdfMesh(prims, bind, h, out) {
 }
 
 const SKIN = 0xe0a27c, SKIN2 = 0xd8956f, SKIN3 = 0xc97f63;
+function heroFein() { // Körper für den klaren Stil: weiche Übergänge, Finger, Zehen, Nase, Kiefer
+  const p = [], S = SKIN, A = (b, f) => p.push(...mir(b, f));
+  p.push(E(0, [0, -.02, 0], [.15, .115, .112], S, .03, 1), E(0, [0, .1, .0], [.130, .13, .098], S, .05, 0)); A([0, 0], (b, s) => E(b, [s * .068, -.075, -.062], [.083, .09, .08], S, .025, 1));
+  p.push(E(1, [0, .06, 0], [.126, .16, .096], S, .05), E(1, [0, .245, -.008], [.178, .165, .116], S, .05));
+  A([1, 1], (b, s) => E(b, [s * .083, .292, .078], [.098, .062, .040], S, .016)); A([1, 1], (b, s) => E(b, [s * .125, .318, .055], [.07, .05, .042], S, .03)); // Brust
+  A([1, 1], (b, s) => E(b, [s * .140, .2, -.035], [.058, .15, .076], S, .04)); A([1, 1], (b, s) => E(b, [s * .085, .25, -.086], [.075, .1, .040], S, .026)); A([1, 1], (b, s) => E(b, [s * .034, .04, -.088], [.027, .16, .030], S, .02)); // Rücken
+  A([1, 1], (b, s) => C(b, [s * .15, .365, -.03], [s * .04, .44, -.02], .05, .05, S, .035)); A([1, 1], (b, s) => C(b, [s * .035, .378, .050], [s * .150, .395, .012], .014, .013, S, .026)); // Kapuzenmuskel, Schlüsselbein
+  for (const [y, r] of [[.134, .029], [.074, .029], [.014, .030]]) A([1, 1], (b, s) => E(b, [s * .033, y, .0805], [.0315, r, .0215], S, .0075)); A([1, 1], (b, s) => E(b, [s * .034, -.05, .080], [.030, .042, .018], S, .012)); // Bauch
+  A([1, 1], (b, s) => E(b, [s * .092, .03, .046], [.034, .10, .044], S, .022)); for (const i of [0, 1, 2]) A([1, 1], (b, s) => E(b, [s * (.118 - i * .004), .165 - i * .036, .052 - i * .003], [.026, .015, .018], S, .022)); // Flanken, Sägemuskel
+  p.push(C(1, [0, .36, -.01], [0, .5, .0], .062, .056, S, .03)); A([1, 1], (b, s) => C(b, [s * .018, .375, .052], [s * .046, .50, -.012], .012, .014, S, .02)); A([1, 1], (b, s) => E(b, [s * .098, .262, .1155], [.010, .009, .0055], 0xb5654f, .003));
+  // Kopf
+  p.push(E(2, [0, .145, -.008], [.09, .112, .105], S, .02, -1), E(2, [0, .062, .028], [.062, .060, .062], S, .045, -1), E(2, [0, .024, .066], [.030, .020, .026], S, .022, -1)); A([2, 2], (b, s) => C(b, [s * .070, .085, .004], [s * .034, .028, .052], .018, .017, S, .03, -1)); A([2, 2], (b, s) => E(b, [s * .055, .108, .066], [.026, .017, .020], S, .024, -1));
+  p.push(C(2, [0, .152, .095], [0, .106, .117], .0085, .0125, S, .014, -1)); A([2, 2], (b, s) => E(b, [s * .011, .099, .108], [.0085, .0075, .011], S, .006, -1)); p.push(E(2, [0, .070, .087], [.026, .013, .012], S, .014, -1));
+  A([2, 2], (b, s) => E(b, [s * .092, .115, -.008], [.013, .032, .021], SKIN2, .008)); A([2, 2], (b, s) => E(b, [s * .101, .117, .001], [.007, .020, .011], SKIN3, .003)); A([2, 2], (b, s) => E(b, [s * .034, .166, .090], [.031, .011, .014], S, .013, -1));
+  // Arme
+  A([3, 6], (b, s) => E(b, [s * .012, -.03, 0], [.081, .1, .082], S, .026)); A([3, 6], b => C(b, [0, -.02, 0], [0, -.29, 0], .050, .042, S, .03)); A([3, 6], b => E(b, [0, -.17, .029], [.048, .088, .043], S, .013)); A([3, 6], (b, s) => E(b, [s * .012, -.145, -.030], [.045, .098, .040], S, .015));
+  A([4, 7], b => C(b, [0, 0, 0], [0, -.25, 0], .045, .029, S, .025)); A([4, 7], (b, s) => E(b, [s * .015, -.072, .008], [.042, .095, .044], S, .016)); A([4, 7], (b, s) => E(b, [-s * .012, -.085, -.014], [.032, .09, .034], S, .016));
+  A([5, 8], (b, s) => E(b, [s * .003, -.045, .002], [.025, .046, .042], SKIN2, .022)); // Hände: rechts Faust um den Griff, links locker
+  for (const [i, z] of [-.031, -.0105, .0105, .031].entries()) { const l = [.88, 1, .97, .84][i]; let q = [[-.016, -.078, z], [.012, -.094, z], [.032, -.072, z], [.026, -.044, z]]; for (let k = 0; k < 3; k++) p.push(C(5, q[k], q[k + 1], .0135, .0125, SKIN2, k ? .006 : .010)); q = [[.004, -.078, z], [.004, -.078 - .038 * l, z * 1.12], [-.006, -.078 - .068 * l, z * 1.15], [-.020, -.078 - .090 * l, z * 1.12]]; for (let k = 0; k < 3; k++) p.push(C(8, q[k], q[k + 1], .0132 - k * .0006, .0124 - k * .001, SKIN2, k ? .006 : .010)); }
+  p.push(C(5, [.012, -.024, .034], [.030, -.054, .046], .0155, .0135, SKIN2, .012), C(5, [.030, -.054, .046], [.030, -.082, .030], .0135, .012, SKIN2, .006), C(8, [-.010, -.024, .034], [-.018, -.060, .054], .0155, .0135, SKIN2, .012), C(8, [-.018, -.060, .054], [-.022, -.090, .058], .0132, .011, SKIN2, .006));
+  // Beine
+  A([9, 12], b => C(b, [0, 0, 0], [0, -.42, 0], .09, .055, S, .012, 1)); A([9, 12], b => C(b, [0, .0, 0], [0, -.155, .004], .107, .103, 0xffffff, .012, 1)); A([9, 12], b => E(b, [0, -.24, .034], [.064, .13, .050], S, .018, 1)); A([9, 12], (b, s) => E(b, [-s * .030, -.352, .028], [.031, .052, .034], S, .016, 1)); A([9, 12], (b, s) => E(b, [s * .034, -.318, .024], [.030, .068, .034], S, .016, 1)); A([9, 12], b => E(b, [0, -.26, -.036], [.058, .14, .044], S, .018, 1));
+  A([10, 13], b => E(b, [0, .004, .022], [.036, .042, .036], S, .02)); A([10, 13], b => C(b, [0, 0, 0], [0, -.4, 0], .049, .031, S, .02)); A([10, 13], (b, s) => E(b, [s * .020, -.115, -.030], [.036, .095, .042], S, .018)); A([10, 13], (b, s) => E(b, [-s * .018, -.125, -.028], [.034, .11, .042], S, .018)); A([10, 13], b => C(b, [0, -.05, .034], [0, -.32, .020], .016, .012, S, .024)); A([10, 13], (b, s) => E(b, [s * .034, -.395, -.004], [.012, .016, .015], S, .012));
+  A([11, 14], b => C(b, [0, -.032, -.030], [0, -.044, .085], .036, .034, SKIN2, .02)); A([11, 14], (b, s) => E(b, [0, -.055, .112], [.044, .021, .035], SKIN2, .02)); for (let i = 0; i < 5; i++) A([11, 14], (b, s) => C(b, [s * (-.027 + i * .0148), -.060, .130], [s * (-.029 + i * .0162), -.066, (i ? .166 - i * .0062 : .172)], i ? .0098 : .0145, i ? .0090 : .0140, SKIN2, .004));
+  p.push(E(0, [0, -.075, .075], [.06, .075, .05], 0xffffff, .03, 1)); return p;
+}
 function heroPrims() {
-  const p = [];
+  if (HD) return heroFein(); const p = [];
   // Rumpf
   p.push(E(0, [0, -.02, 0], [.15, .115, .112], SKIN, .03, 1), E(0, [0, .1, .0], [.133, .13, .1], SKIN, .05, 0));
   p.push(...mir([0, 0], (b, s) => E(b, [s * .068, -.075, -.062], [.083, .09, .08], SKIN, .025, 1)));
@@ -287,6 +314,7 @@ const MOTIF = { // Stoffmuster: Grund, zwei Sprenkel, Motiv(u, v)
   schaedel: ['#1d1a28', '#272336', '#14121d', (u, v) => { const h = Math.hypot(u / 8.4, (v + 2) / 7.6) < 1, j = Math.abs(u) < 5 && v > 3 && v < 9.5; if (!h && !j) return; if (Math.hypot(Math.abs(u) - 3.6, v + .8) < 2.5) return Math.hypot(Math.abs(u) - 3.6, v + .8) < .9 ? '#c5203c' : '#14121d'; if (Math.abs(u) < 1.1 && v > 2 && v < 4.2) return '#14121d'; if (v > 5.6 && Math.abs(Math.abs(u) - 1.7) < .5 || v > 5.6 && Math.abs(u) > 4.4) return '#14121d'; return v > 2.5 || u > 5 ? '#b9ac9e' : '#e9e0d2'; }]
 };
 function texTrunk(kind = 'avocado') {
+  if (HD) return FEIN.trunk(kind);
   if (MOTIF[kind]) { const c = canvas(128), x = c.getContext('2d'), R = seeded(4), [a, b, d, f] = MOTIF[kind]; x.fillStyle = a; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 500; i++) { x.fillStyle = i % 2 ? b : d; x.fillRect(R() * 128 | 0, R() * 128 | 0, 2, 1); } for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) stamp(x, i * 32 + 16 + (j % 2) * 14, j * 32 + 16, (R() - .5) * 1.1, 1.08, 128, f); return c; }
 
   const c = canvas(128), x = c.getContext('2d'), R = seeded(4); x.fillStyle = '#d3ea34'; x.fillRect(0, 0, 128, 128);
@@ -296,6 +324,7 @@ function texTrunk(kind = 'avocado') {
   return c;
 }
 function texAtlas(kind = 'avocado', hair = null) {
+  if (HD) return FEIN.atlas(kind, hair);
   const c = canvas(128, 64), x = c.getContext('2d'); const px = (i, col, a) => { x.fillStyle = col; for (const [u, v, w = 1, h = 1] of a) x.fillRect(i * 32 + u, v, w, h); };
   // Held: blaue Augen, kräftige Brauen, Dreitagebart, entschlossener Mund
   px(0, '#c98a68', [[5, 23, 22, 6], [7, 29, 18, 2], [12, 21, 8, 2]]); px(0, '#b97a5c', [[7, 26, 2, 3], [23, 26, 2, 3], [11, 28, 10, 1], [14, 20, 1, 1], [17, 20, 1, 1]]);
@@ -317,6 +346,7 @@ function texAtlas(kind = 'avocado', hair = null) {
   return c;
 }
 function texStone() {
+  if (HD) return FEIN.stone();
   const c = canvas(64), x = c.getContext('2d'), R = seeded(9); x.fillStyle = '#7d7888'; x.fillRect(0, 0, 64, 64);
   for (let j = 0, y = 0; y < 64; j++, y += 16) for (let i = -1; i < 3; i++) { const w = 32, X = i * w + (j % 2) * 16, t = 104 + R() * 34 | 0; x.fillStyle = `rgb(${t},${t - 5},${t + 12})`; x.fillRect(X, y, w, 16); x.fillStyle = '#4a4656'; x.fillRect(X, y + 15, w, 1); x.fillRect(X + w - 1, y, 1, 16); x.fillStyle = 'rgba(255,250,255,.2)'; x.fillRect(X, y, w - 1, 1); x.fillRect(X, y, 1, 15); }
   for (let i = 0; i < 420; i++) { x.fillStyle = R() < .5 ? 'rgba(30,20,45,.22)' : 'rgba(220,215,235,.13)'; x.fillRect(R() * 64 | 0, R() * 64 | 0, 1 + R() * 3 | 0, 1); }
@@ -324,6 +354,7 @@ function texStone() {
   return c;
 }
 function texFloorD() { // 8 x 8 m Bruchsteinplatten
+  if (HD) return FEIN.floor();
   const N = 256, c = canvas(N), x = c.getContext('2d'), R = seeded(31); x.fillStyle = '#37323f'; x.fillRect(0, 0, N, N);
   let y = 0; for (const h of [32, 38, 26, 34, 42, 28, 30, 26]) { let X = -(R() * 24 | 0); const first = X; const tiles = []; while (X < N + first) { let w = 26 + R() * 32 | 0; if (N + first - X - w < 20) w = N + first - X; tiles.push([X, w]); X += w; }
     for (const [a, w] of tiles) { const t = 98 + R() * 44, wa = R() < .2 ? 9 : 0; for (const o of [0, N]) {
