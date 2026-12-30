@@ -549,7 +549,7 @@ async function boot() {
   const say = async (t, p) => { UI.load(t, p); await new Promise(r => setTimeout(r, 30)); };
   try { R3 = new Renderer(document.getElementById('view')); } catch (e) { UI.load('Dein Browser kann hier kein WebGL2. Öffne das Spiel in einem aktuellen Chrome, Safari oder Firefox.', 0); console.error(e); return; }
   R3.gl.canvas.addEventListener('webglcontextlost', () => UI.load('Die Grafik wurde vom Gerät beendet. Bitte lade die Seite neu.', 0));
-  await say('Avocados werden gestickt', .08); R3.texs = { atlas: R3.tex(texAtlas()), trunk: R3.tex(texTrunk(), true, true), stone: R3.tex(texStone(), true, true) }; if (HD) R3.texs.no = R3.tex(FEIN.noiseImg(), true, true);
+  await say('Avocados werden gestickt', .08); R3.texs = { atlas: R3.tex(texAtlas()), trunk: R3.tex(texTrunk(), true, true), stone: R3.tex(texStone(), true, true) };
   await say('Steinplatten werden gelegt', .2); R3.texs.floorD = R3.tex(texFloorD(), true, true);
   await say('Spinnenlilien schlagen aus', .4); 
   await say('Der Held spannt die Muskeln an', .55); HM = heroMesh('blond'); HM.mesh = R3.mesh(HM.g);
