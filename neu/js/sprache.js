@@ -624,18 +624,14 @@ Lob=Praise
 Schreib kurz, was passiert ist oder was du dir wünschst.=Tell us briefly what happened or what you’d like.
 Gerät, Bildrate und die letzten Fehler werden angehängt. Nichts Persönliches.=Your device type, frame rate and recent errors are attached. Nothing personal.
 Senden=Send
-Text kopieren=Copy text
-Auf GitHub öffnen=Open on GitHub
 Schreib erst ein paar Worte=Write a few words first
 Danke! Ist angekommen=Thanks! Got it
-Senden hat nicht geklappt. Kopiere den Text=Sending failed. Please copy the text
-Kopiert=Copied
-Kopieren geht hier nicht. Markiere den Text=Copying isn’t allowed here. Select the text
+Gerade keine Verbindung. Wird später automatisch gesendet=No connection right now. It will be sent automatically later
+Senden hat nicht geklappt. Versuch es gleich nochmal=Sending failed. Please try again in a moment
 Da ist etwas schiefgegangen=Something went wrong
 Dein Spielstand ist sicher. Du kannst weiterspielen oder den Fehler melden.=Your save is safe. You can keep playing or report the bug.
 Weiterspielen=Keep playing
 Fehler melden=Report bug
-Auf GitHub ist dein Text öffentlich.=On GitHub your text will be public.
 `.trim().split('\n').forEach(z => { const i = z.indexOf('='); EN[z.slice(0, i).replace(/\d+/g, '#')] = z.slice(i + 1); });
 
 const Lang = (() => {

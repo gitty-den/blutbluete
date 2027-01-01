@@ -359,13 +359,11 @@ const UI = (() => {
   }
   /* Feedback */
   let fbArt = 'Fehler', fbFrom = null; function feedback() {
-    Report.at = Report.wo(); const box = $('#fbk'), up = () => box.replaceChildren(...['Fehler', 'Idee', 'Lob'].map(o => { const b = el('button', fbArt === o ? 'on' : '', o); b.onclick = () => { fbArt = o; Sound.play('ui'); up(); }; return b; })); up(); $('#fbs').textContent = ''; const h = Report.here(); $('#fbsend').hidden = !h; $('#fbgit').hidden = h; $('#fbpub').hidden = h;
+    Report.at = Report.wo(); const box = $('#fbk'), up = () => box.replaceChildren(...['Fehler', 'Idee', 'Lob'].map(o => { const b = el('button', fbArt === o ? 'on' : '', o); b.onclick = () => { fbArt = o; Sound.play('ui'); up(); }; return b; })); up(); $('#fbs').textContent = '';
   }
   const fbSay = t => { $('#fbs').textContent = t; }, fbTx = () => { const v = $('#fbt').value; if (v.trim().length < 4) { fbSay('Schreib erst ein paar Worte'); Sound.play('no'); $('#fbt').focus(); return ''; } return v; };
   function fbInit() {
-    $('#fbsend').onclick = async () => { const v = fbTx(); if (!v) return; $('#fbsend').disabled = true; const ok = await Report.send(fbArt, v); $('#fbsend').disabled = false; Sound.play(ok ? 'learn' : 'no'); fbSay(ok ? 'Danke! Ist angekommen' : 'Senden hat nicht geklappt. Kopiere den Text'); if (ok) $('#fbt').value = ''; };
-    $('#fbcopy').onclick = async () => { const v = fbTx(); if (!v) return; const b = Report.body(fbArt, v); try { await navigator.clipboard.writeText(b); fbSay('Kopiert'); Sound.play('ok'); } catch (e) { const t = $('#fbt'); t.value = b; t.focus(); t.select(); let k = false; try { k = document.execCommand('copy'); } catch (x) { } fbSay(k ? 'Kopiert' : 'Kopieren geht hier nicht. Markiere den Text'); } };
-    $('#fbgit').onclick = () => { const v = fbTx(); if (v) open(Report.url(fbArt, v), '_blank', 'noopener'); };
+    $('#fbsend').onclick = async () => { const v = fbTx(); if (!v) return; $('#fbsend').disabled = true; const ok = await Report.send(fbArt, v); $('#fbsend').disabled = false; Sound.play(ok ? 'learn' : 'no'); fbSay(ok === 'ok' ? 'Danke! Ist angekommen' : ok ? 'Gerade keine Verbindung. Wird später automatisch gesendet' : 'Senden hat nicht geklappt. Versuch es gleich nochmal'); if (ok) $('#fbt').value = ''; };
   }
   function crash() { fbFrom = cur; fbArt = 'Fehler'; if (G.state === 'play') G.state = 'pause'; show('crash'); }
   const langUp = () => Lang.set(G.set.lang === 1 ? 'de' : G.set.lang === 2 ? 'en' : Lang.auto());
