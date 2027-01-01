@@ -201,7 +201,7 @@ function mk(o, base) {
 const mix = (a, b, t, o = new Float32Array(PN)) => { for (let i = 0; i < PN; i++) o[i] = a[i] + (b[i] - a[i]) * t; return o; };
 class Rig {
   constructor(model, L = {}) {
-    this.m = model; this.L = Object.assign({ arm: 1, leg: 1, torso: 1, head: 1, thin: 1 }, L); this.B = new Float32Array(192);
+    this.m = model; this.L = Object.assign({ arm: 1, leg: 1, torso: 1, head: 1, thin: 1 }, L); this.B = new Float32Array(model.neu ? 264 : 192);
     this.w = Array.from({ length: NB }, () => new Float32Array(16)); this.l = new Float32Array(16); this.t = new Float32Array(16); this.hair = [0, 0];
   }
   solve(p, x, y, z, yaw, sc) {

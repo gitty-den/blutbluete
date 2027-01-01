@@ -51,7 +51,7 @@ function meshIcon(key, g, V, S = 28) { // V: Richtung rechts, Richtung oben
   const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(out, S, S), 0, 0); return MICO[key] = c;
 }
 function skinPic(g, k) { // Kopie, damit jedes Bild einen eigenen Platz haben kann
-  const Q = Math.SQRT1_2, key = g + k; let src = MICO[key]; if (!src) { if (g === 'haar') { const m = heroMesh(k), q = m.g; q.r0 = m.hair[0]; q.r1 = m.hair[1]; src = meshIcon(key, q, [[-.75, 0, .66], [0, 1, 0]]); } else src = meshIcon(key, (g === 'klinge' ? MELEE : g === 'magier' ? MAGIE : RANGE)[k](), g === 'pistole' ? [[0, 0, 1], [0, 1, 0]] : k === 'buch' ? [[1, 0, 0], [0, .75, .66]] : [[Q, 0, Q], [-Q, 0, Q]]); }
+  const Q = Math.SQRT1_2, key = g + k; let src = MICO[key]; if (!src) { if (g === 'haar') { src = meshIcon(key, heroIcon(k), [[-.75, 0, .66], [0, 1, 0]]); } else src = meshIcon(key, (g === 'klinge' ? MELEE : g === 'magier' ? MAGIE : RANGE)[k](), g === 'pistole' ? [[0, 0, 1], [0, 1, 0]] : k === 'buch' ? [[1, 0, 0], [0, .75, .66]] : [[Q, 0, Q], [-Q, 0, Q]]); }
   const c = document.createElement('canvas'); c.width = c.height = 28; c.getContext('2d').drawImage(src, 0, 0); return c;
 }
 /* ---------- Nebenquests: je Skin eine Aufgabe ---------- */

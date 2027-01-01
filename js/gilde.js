@@ -3,8 +3,8 @@
 const MEET = { shield: ['Schildträger', 'Von hinten oder mit einer Attacke', 'e_shield'], healer: ['Heiler', 'Zuerst ausschalten', 'e_healer'], sniper: ['Schütze', 'Raus aus der roten Linie', 'e_sniper'] };
 let metN = null;
 function meet(t) { // Vorstellung beim ersten Auftauchen, höchstens zweimal je Gerät
-  if (!MEET[t] || !run || run.meetT > run.time || (run.met = run.met || {})[t]) return; if (!metN) { try { metN = JSON.parse(localStorage.getItem('blutbluete-met') || '{}') || {}; } catch (e) { metN = {}; } }
-  run.met[t] = 1; if ((metN[t] | 0) >= 2) return; metN[t] = (metN[t] | 0) + 1; try { localStorage.setItem('blutbluete-met', JSON.stringify(metN)); } catch (e) { } run.meetT = run.time + 3; UI.banner(...MEET[t]);
+  if (!MEET[t] || !run || run.meetT > run.time || (run.met = run.met || {})[t]) return; if (!metN) { try { metN = JSON.parse(localStorage.getItem('blutneu-met') || '{}') || {}; } catch (e) { metN = {}; } }
+  run.met[t] = 1; if ((metN[t] | 0) >= 2) return; metN[t] = (metN[t] | 0) + 1; try { localStorage.setItem('blutneu-met', JSON.stringify(metN)); } catch (e) { } run.meetT = run.time + 3; UI.banner(...MEET[t]);
 }
 const countF = t => foes.reduce((n, f) => n + (f.type === t && alive(f) ? 1 : 0), 0);
 function poolNew(pool, r) { if (run && run.called && run.need > 0) return; // im Bosskampf nur einfache Gegner
