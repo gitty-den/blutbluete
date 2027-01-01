@@ -2,7 +2,7 @@
 'use strict';
 const VERSION = 'Alpha 1';
 // Öffentlicher Schlüssel: darf nur die Funktion zum Einwerfen aufrufen, lesen kann damit niemand
-const POST = { url: 'https://imsiqhrihpuwbujzpcvk.supabase.co/rest/v1/rpc/blut_feedback_senden', key: 'sb_publishable_fhDyfMM6WXj5MxgWTQ9YZA_35g-fo7X', box: 'blutneu-post' };
+const POST = { url: 'https://puztckumhkjonjhxgnpe.supabase.co/rest/v1/rpc/blut_feedback_senden', key: 'sb_publishable_VUwxdG9UZew58MqWMYSd_g_jbjfBzx6', box: 'blutneu-post' };
 const Report = (() => {
   let L = [], bad = 0, shown = 0; try { L = JSON.parse(localStorage.getItem('blutneu-fehler') || '[]').slice(-8); if (!Array.isArray(L)) L = []; } catch (e) { L = []; }
   const wo = () => { try { return typeof run !== 'undefined' && run ? `Karte ${run.stage} ${World.th.id}/${run.goal ? run.goal.k : '-'}, ${run.arm}, Stufe ${run.lvl}, ${run.time | 0}s${run.ueb ? ', Übung' : ''}` : 'Menü'; } catch (e) { return '?'; } };
