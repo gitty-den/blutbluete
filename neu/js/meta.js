@@ -45,7 +45,7 @@ const Meta = (() => {
   async function push(i) { const y = sy[i]; if (!y.ready || !y.doc || !used(all[i])) return; if (y.busy) { y.dirty = true; return; } const s = str(all[i]); if (s === y.last) return; y.busy = true; try { await y.doc.set(JSON.parse(JSON.stringify(all[i]))); y.last = s; } catch (e) { } y.busy = false; if (y.dirty) { y.dirty = false; push(i); } }
   function load() {
     for (let i = 0; i < 3; i++) try { const o = JSON.parse(localStorage.getItem(KEY(i)) || 'null'); if (o) { if (/^d[a-z0-9]{1,12}$/.test(o.dev)) dev = o.dev; merge(i, o); } } catch (e) { }
-    max3(); try { no = int(localStorage.getItem('blutneu-stand'), 2); } catch (e) { } D = all[no]; const b = all[0].b; if (!b.s && G.best.stage && !all[0].g) Object.assign(b, { s: G.best.stage, t: Math.floor(G.best.time), k: G.best.kills, r: 1 });
+    max3(); try { no = int(localStorage.getItem('blutneu-stand'), 2); } catch (e) { } D = all[no]; try { if (no === 2 || /[?&]alles\b/.test(location.search)) localStorage.setItem('blutneu-alles', '1'); } catch (e) { } const b = all[0].b; if (!b.s && G.best.stage && !all[0].g) Object.assign(b, { s: G.best.stage, t: Math.floor(G.best.time), k: G.best.kills, r: 1 });
   }
   async function sync() {
     try {
@@ -56,6 +56,8 @@ const Meta = (() => {
   function max3() { // Stand 3 ist zum Ausprobieren da: alles frei, immer
     const q = all[2]; for (const k in UPS) q.u[k] = UPS[k].max; for (const k in WEAPONS) q.a[k] = WMAX - 1; for (const g in SKINS) for (const k in SKINS[g].L) q.s[skey(g, k)] = 1; for (const k in ATT) if (ATT[k].own) q.s[ATT[k].own] = 2; q.p.dmaxed = 99999; q.b.s = Math.max(1, q.b.s); q.b.r = Math.max(1, q.b.r); q.v = 2;
   }
+  /* Stand 3 sieht nur, wer ihn nutzt, mit ?alles kommt oder in Claude spielt. Neu ist, wer noch keinen Lauf beendet hat */
+  const offen = () => { try { return no === 2 || !!window.claude || localStorage.getItem('blutneu-alles') === '1' || /[?&]alles\b/.test(location.search); } catch (e) { return no === 2; } }, neu = () => no !== 2 && !used(all[0]) && !used(all[1]) && !all[0].b.s;
   const worn = g => pv[g] !== undefined ? pv[g] : D.w[g], stamp1 = () => { D.w.t = Math.max(D.w.t + 1, Date.now()); };
   let lk = '';
   function look() { // Aussehen auf Held und Waffen anwenden
@@ -65,7 +67,7 @@ const Meta = (() => {
     const sw = (i, key, B) => { if (o[i] === id[i]) return; const a = Models[key]; Models[key] = R3.mesh((B[id[i]] || Object.values(B)[0])()); if (a) R3.free(a); }; sw(1, 'sword', MELEE); sw(3, 'gun', RANGE); sw(4, 'staff', MAGIE); R3.trailC = [.78, .05, .16];
   }
   return {
-    load, sync, look, save, cost, lvl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
+    load, sync, offen, neu, look, save, cost, lvl, own, ownA, ess: () => ess(), worn, has: g => D.w[g], get no() { return no; }, all: i => ({ ...all[i], ess: ess(all[i]), used: used(all[i]) }),
     use(i) { no = i; D = all[i]; pv = {}; look(); local(i); }, wipe(i) { all[i] = blank(all[i].g + 1); if (i === 2) max3(); if (i === no) { D = all[i]; pv = {}; look(); } save(i); },
     bank(n, r) { D.p[dev] = (D.p[dev] || 0) + Math.max(0, Math.round(n)); if (r) { const b = D.b, t = Math.floor(r.time); if (r.stage > b.s || r.stage === b.s && t > b.t) { b.s = r.stage; b.t = t; } b.k = Math.max(b.k, r.kills); b.r++; } stamp1(); save(); },
     buy(k) { const l = lvl(k); if (l >= UPS[k].max || ess() < cost(k, l)) return false; D.u[k] = l + 1; save(); return true; },
